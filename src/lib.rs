@@ -1,6 +1,6 @@
 //! # slack-web-api
 //!
-//! Typed async Rust client for **every Slack Web API method** — all 330 of them, including `admin.*` —
+//! Typed async Rust client for **every Slack Web API method** — all 372 of them, including `admin.*` —
 //! built on reqwest 0.13 and rustls (no OpenSSL).
 //!
 //! - One function per Web API method: `chat.postMessage` is [`SlackClient::chat_post_message`],

@@ -13,8 +13,12 @@
 //! | Slack method | Function | Summary |
 //! |---|---|---|
 //! | [`admin.analytics.getFile`](https://docs.slack.dev/reference/methods/admin.analytics.getFile) | [`admin_analytics_get_file`](crate::SlackClient::admin_analytics_get_file) | Retrieve analytics data for a given date, presented as a compressed JSON file |
+//! | [`admin.analytics.members.activity`](https://docs.slack.dev/reference/methods/admin.analytics.members.activity) | [`admin_analytics_members_activity`](crate::SlackClient::admin_analytics_members_activity) | Retrieves activity metrics for each member of an organization or workspace for one day. |
+//! | [`admin.analytics.members.metadata`](https://docs.slack.dev/reference/methods/admin.analytics.members.metadata) | [`admin_analytics_members_metadata`](crate::SlackClient::admin_analytics_members_metadata) | Retrieves profile metadata for each member of an organization or workspace. |
 //! | [`admin.analytics.messages.activity`](https://docs.slack.dev/reference/methods/admin.analytics.messages.activity) | [`admin_analytics_messages_activity`](crate::SlackClient::admin_analytics_messages_activity) | Retrieves activity metrics for messages from a given channel. |
 //! | [`admin.analytics.messages.metadata`](https://docs.slack.dev/reference/methods/admin.analytics.messages.metadata) | [`admin_analytics_messages_metadata`](crate::SlackClient::admin_analytics_messages_metadata) | Retrieves metadata for a list of messages from a given channel. |
+//! | [`admin.analytics.slackbot.skills`](https://docs.slack.dev/reference/methods/admin.analytics.slackbot.skills) | [`admin_analytics_slackbot_skills`](crate::SlackClient::admin_analytics_slackbot_skills) | Retrieve per-user Slackbot skill usage for an Enterprise organization on a single date. |
+//! | [`admin.analytics.slackbot.tools`](https://docs.slack.dev/reference/methods/admin.analytics.slackbot.tools) | [`admin_analytics_slackbot_tools`](crate::SlackClient::admin_analytics_slackbot_tools) | Retrieve per-user Slackbot tool usage for an Enterprise organization on a single date. |
 //! | [`admin.apps.activities.list`](https://docs.slack.dev/reference/methods/admin.apps.activities.list) | [`admin_apps_activities_list`](crate::SlackClient::admin_apps_activities_list) | Get logs for a specified team/org |
 //! | [`admin.apps.approve`](https://docs.slack.dev/reference/methods/admin.apps.approve) | [`admin_apps_approve`](crate::SlackClient::admin_apps_approve) | Approve an app for installation on a workspace. |
 //! | [`admin.apps.approved.list`](https://docs.slack.dev/reference/methods/admin.apps.approved.list) | [`admin_apps_approved_list`](crate::SlackClient::admin_apps_approved_list) | List approved apps for an org or workspace. |
@@ -59,6 +63,7 @@
 //! | [`admin.conversations.getCustomRetention`](https://docs.slack.dev/reference/methods/admin.conversations.getCustomRetention) | [`admin_conversations_get_custom_retention`](crate::SlackClient::admin_conversations_get_custom_retention) | This API endpoint can be used by any admin to get a conversation's retention policy. |
 //! | [`admin.conversations.getTeams`](https://docs.slack.dev/reference/methods/admin.conversations.getTeams) | [`admin_conversations_get_teams`](crate::SlackClient::admin_conversations_get_teams) | Get all the workspaces a given public or private channel is connected to within this Enterprise org. |
 //! | [`admin.conversations.invite`](https://docs.slack.dev/reference/methods/admin.conversations.invite) | [`admin_conversations_invite`](crate::SlackClient::admin_conversations_invite) | Invite a user to a public or private channel. |
+//! | [`admin.conversations.kick`](https://docs.slack.dev/reference/methods/admin.conversations.kick) | [`admin_conversations_kick`](crate::SlackClient::admin_conversations_kick) | Remove multiple users from a conversation. Admin version of conversations.kick with support for bulk user r... |
 //! | [`admin.conversations.linkObjects`](https://docs.slack.dev/reference/methods/admin.conversations.linkObjects) | [`admin_conversations_link_objects`](crate::SlackClient::admin_conversations_link_objects) | Link a Salesforce record to a channel |
 //! | [`admin.conversations.lookup`](https://docs.slack.dev/reference/methods/admin.conversations.lookup) | [`admin_conversations_lookup`](crate::SlackClient::admin_conversations_lookup) | Returns channels on the given team using the filters. |
 //! | [`admin.conversations.removeCustomRetention`](https://docs.slack.dev/reference/methods/admin.conversations.removeCustomRetention) | [`admin_conversations_remove_custom_retention`](crate::SlackClient::admin_conversations_remove_custom_retention) | This API endpoint can be used by any admin to remove a conversation's retention policy. |
@@ -88,6 +93,10 @@
 //! | [`admin.roles.addAssignments`](https://docs.slack.dev/reference/methods/admin.roles.addAssignments) | [`admin_roles_add_assignments`](crate::SlackClient::admin_roles_add_assignments) | Adds members to the specified role with the specified scopes |
 //! | [`admin.roles.listAssignments`](https://docs.slack.dev/reference/methods/admin.roles.listAssignments) | [`admin_roles_list_assignments`](crate::SlackClient::admin_roles_list_assignments) | Lists assignments for all roles across entities. Options to scope results by any combination of roles or en... |
 //! | [`admin.roles.removeAssignments`](https://docs.slack.dev/reference/methods/admin.roles.removeAssignments) | [`admin_roles_remove_assignments`](crate::SlackClient::admin_roles_remove_assignments) | Removes a set of users from a role for the given scopes and entities |
+//! | [`admin.slackbot.skills.list`](https://docs.slack.dev/reference/methods/admin.slackbot.skills.list) | [`admin_slackbot_skills_list`](crate::SlackClient::admin_slackbot_skills_list) | Lists metadata for Slackbot skills owned by an organization. |
+//! | [`admin.slackbot.skills.publish`](https://docs.slack.dev/reference/methods/admin.slackbot.skills.publish) | [`admin_slackbot_skills_publish`](crate::SlackClient::admin_slackbot_skills_publish) | Publishes Slackbot skills to an organization's catalog. |
+//! | [`admin.slackbot.skills.setAutoEnabled`](https://docs.slack.dev/reference/methods/admin.slackbot.skills.setAutoEnabled) | [`admin_slackbot_skills_set_auto_enabled`](crate::SlackClient::admin_slackbot_skills_set_auto_enabled) | Sets who a Slackbot skill is automatically turned on for. |
+//! | [`admin.slackbot.skills.unpublish`](https://docs.slack.dev/reference/methods/admin.slackbot.skills.unpublish) | [`admin_slackbot_skills_unpublish`](crate::SlackClient::admin_slackbot_skills_unpublish) | Removes Slackbot skills from the org catalog, preserving access, libraries, and deployments. |
 //! | [`admin.teams.admins.list`](https://docs.slack.dev/reference/methods/admin.teams.admins.list) | [`admin_teams_admins_list`](crate::SlackClient::admin_teams_admins_list) | List all of the admins on a given workspace. |
 //! | [`admin.teams.create`](https://docs.slack.dev/reference/methods/admin.teams.create) | [`admin_teams_create`](crate::SlackClient::admin_teams_create) | Create an Enterprise team. |
 //! | [`admin.teams.list`](https://docs.slack.dev/reference/methods/admin.teams.list) | [`admin_teams_list`](crate::SlackClient::admin_teams_list) | List all teams in an Enterprise organization |
@@ -109,7 +118,10 @@
 //! | [`admin.usergroups.removeUsers`](https://docs.slack.dev/reference/methods/admin.usergroups.removeUsers) | [`admin_usergroups_remove_users`](crate::SlackClient::admin_usergroups_remove_users) | Remove members from an existing organizational usergroup. |
 //! | [`admin.usergroups.update`](https://docs.slack.dev/reference/methods/admin.usergroups.update) | [`admin_usergroups_update`](crate::SlackClient::admin_usergroups_update) | Update one or more properties of an existing organizational usergroup. |
 //! | [`admin.usergroups.uploadUsers`](https://docs.slack.dev/reference/methods/admin.usergroups.uploadUsers) | [`admin_usergroups_upload_users`](crate::SlackClient::admin_usergroups_upload_users) | Add members to an existing organizational usergroup in bulk via CSV upload. |
+//! | [`admin.users.access.pause`](https://docs.slack.dev/reference/methods/admin.users.access.pause) | [`admin_users_access_pause`](crate::SlackClient::admin_users_access_pause) | Pause access across the organization for up to 1,000 frontline members. Success means the request was queue... |
+//! | [`admin.users.access.resume`](https://docs.slack.dev/reference/methods/admin.users.access.resume) | [`admin_users_access_resume`](crate::SlackClient::admin_users_access_resume) | Resume access across the organization for up to 1,000 frontline members. Success means the request was queu... |
 //! | [`admin.users.assign`](https://docs.slack.dev/reference/methods/admin.users.assign) | [`admin_users_assign`](crate::SlackClient::admin_users_assign) | Add an Enterprise user to a workspace. |
+//! | [`admin.users.deactivate`](https://docs.slack.dev/reference/methods/admin.users.deactivate) | [`admin_users_deactivate`](crate::SlackClient::admin_users_deactivate) | Deactivate a user from an enterprise organization and all its workspaces. |
 //! | [`admin.users.getExpiration`](https://docs.slack.dev/reference/methods/admin.users.getExpiration) | [`admin_users_get_expiration`](crate::SlackClient::admin_users_get_expiration) | Fetches the expiration timestamp for a guest. |
 //! | [`admin.users.invite`](https://docs.slack.dev/reference/methods/admin.users.invite) | [`admin_users_invite`](crate::SlackClient::admin_users_invite) | Invite a user to a workspace. |
 //! | [`admin.users.list`](https://docs.slack.dev/reference/methods/admin.users.list) | [`admin_users_list`](crate::SlackClient::admin_users_list) | List users on a workspace |
@@ -133,6 +145,15 @@
 //! | [`admin.workflows.triggers.types.permissions.lookup`](https://docs.slack.dev/reference/methods/admin.workflows.triggers.types.permissions.lookup) | [`admin_workflows_triggers_types_permissions_lookup`](crate::SlackClient::admin_workflows_triggers_types_permissions_lookup) | List the permissions for using each trigger type |
 //! | [`admin.workflows.triggers.types.permissions.set`](https://docs.slack.dev/reference/methods/admin.workflows.triggers.types.permissions.set) | [`admin_workflows_triggers_types_permissions_set`](crate::SlackClient::admin_workflows_triggers_types_permissions_set) | Set the permissions for using a trigger type |
 //! | [`admin.workflows.unpublish`](https://docs.slack.dev/reference/methods/admin.workflows.unpublish) | [`admin_workflows_unpublish`](crate::SlackClient::admin_workflows_unpublish) | Unpublish workflows within the team or enterprise |
+//! | [`agents.conversations.archive`](https://docs.slack.dev/reference/methods/agents.conversations.archive) | [`agents_conversations_archive`](crate::SlackClient::agents_conversations_archive) | Archives a code channel, optionally recording a summary message on the channel. |
+//! | [`agents.conversations.create`](https://docs.slack.dev/reference/methods/agents.conversations.create) | [`agents_conversations_create`](crate::SlackClient::agents_conversations_create) | Creates a dedicated code channel for an agent session. |
+//! | [`agents.conversations.getCanvas`](https://docs.slack.dev/reference/methods/agents.conversations.getCanvas) | [`agents_conversations_get_canvas`](crate::SlackClient::agents_conversations_get_canvas) | Fetches a canvas attached to an agent session channel in a single round-trip. |
+//! | [`agents.conversations.listViews`](https://docs.slack.dev/reference/methods/agents.conversations.listViews) | [`agents_conversations_list_views`](crate::SlackClient::agents_conversations_list_views) | Lists the views currently attached to a code channel. |
+//! | [`agents.conversations.removeView`](https://docs.slack.dev/reference/methods/agents.conversations.removeView) | [`agents_conversations_remove_view`](crate::SlackClient::agents_conversations_remove_view) | Removes a view from a code channel. |
+//! | [`agents.conversations.setCanvasContent`](https://docs.slack.dev/reference/methods/agents.conversations.setCanvasContent) | [`agents_conversations_set_canvas_content`](crate::SlackClient::agents_conversations_set_canvas_content) | Replaces the full markdown content of a canvas attached to a code channel, preserving the comment threads o... |
+//! | [`agents.conversations.setCommands`](https://docs.slack.dev/reference/methods/agents.conversations.setCommands) | [`agents_conversations_set_commands`](crate::SlackClient::agents_conversations_set_commands) | Registers the set of slash commands your agent offers in a code channel. |
+//! | [`agents.conversations.setProperties`](https://docs.slack.dev/reference/methods/agents.conversations.setProperties) | [`agents_conversations_set_properties`](crate::SlackClient::agents_conversations_set_properties) | Sets properties on a code channel: context bar items and external resource details. |
+//! | [`agents.conversations.setView`](https://docs.slack.dev/reference/methods/agents.conversations.setView) | [`agents_conversations_set_view`](crate::SlackClient::agents_conversations_set_view) | Creates or updates a view in a code channel. Views can render HTML, diffs, Block Kit, canvases, Slack Lists... |
 //! | [`agents.sessions.rename`](https://docs.slack.dev/reference/methods/agents.sessions.rename) | [`agents_sessions_rename`](crate::SlackClient::agents_sessions_rename) | Rename an agent session. |
 //! | [`agents.sessions.setStatus`](https://docs.slack.dev/reference/methods/agents.sessions.setStatus) | [`agents_sessions_set_status`](crate::SlackClient::agents_sessions_set_status) | Set an agent session's lifecycle status, creating the session if needed. |
 //! | [`api.test`](https://docs.slack.dev/reference/methods/api.test) | [`api_test`](crate::SlackClient::api_test) | Checks API calling code. |
@@ -158,6 +179,8 @@
 //! | [`apps.manifest.update`](https://docs.slack.dev/reference/methods/apps.manifest.update) | [`apps_manifest_update`](crate::SlackClient::apps_manifest_update) | Update an app from an app manifest |
 //! | [`apps.manifest.validate`](https://docs.slack.dev/reference/methods/apps.manifest.validate) | [`apps_manifest_validate`](crate::SlackClient::apps_manifest_validate) | Validate an app manifest |
 //! | [`apps.uninstall`](https://docs.slack.dev/reference/methods/apps.uninstall) | [`apps_uninstall`](crate::SlackClient::apps_uninstall) | Uninstalls your app from a workspace. |
+//! | [`apps.user.connection.bulkUpdate`](https://docs.slack.dev/reference/methods/apps.user.connection.bulkUpdate) | [`apps_user_connection_bulk_update`](crate::SlackClient::apps_user_connection_bulk_update) | Updates the connection status between an app and many users in one call. |
+//! | [`apps.user.connection.requestAuth`](https://docs.slack.dev/reference/methods/apps.user.connection.requestAuth) | [`apps_user_connection_request_auth`](crate::SlackClient::apps_user_connection_request_auth) | Opens or updates a standardized authentication modal for the calling app. |
 //! | [`apps.user.connection.update`](https://docs.slack.dev/reference/methods/apps.user.connection.update) | [`apps_user_connection_update`](crate::SlackClient::apps_user_connection_update) | Updates the connection status between a user and an app. |
 //! | [`assistant.search.context`](https://docs.slack.dev/reference/methods/assistant.search.context) | [`assistant_search_context`](crate::SlackClient::assistant_search_context) | Searches messages, files, channels and users across your Slack organization. |
 //! | [`assistant.search.info`](https://docs.slack.dev/reference/methods/assistant.search.info) | [`assistant_search_info`](crate::SlackClient::assistant_search_info) | Returns search capabilities on a given team. |
@@ -297,6 +320,22 @@
 //! | [`slackLists.items.list`](https://docs.slack.dev/reference/methods/slackLists.items.list) | [`slack_lists_items_list`](crate::SlackClient::slack_lists_items_list) | Get records from a List. |
 //! | [`slackLists.items.update`](https://docs.slack.dev/reference/methods/slackLists.items.update) | [`slack_lists_items_update`](crate::SlackClient::slack_lists_items_update) | Updates cells in a List. |
 //! | [`slackLists.update`](https://docs.slack.dev/reference/methods/slackLists.update) | [`slack_lists_update`](crate::SlackClient::slack_lists_update) | Update a List. |
+//! | [`slackbot.skillSets.create`](https://docs.slack.dev/reference/methods/slackbot.skillSets.create) | [`slackbot_skill_sets_create`](crate::SlackClient::slackbot_skill_sets_create) | Creates an empty, private Slackbot skill set and attempts to add it to the caller's library. |
+//! | [`slackbot.skillSets.delete`](https://docs.slack.dev/reference/methods/slackbot.skillSets.delete) | [`slackbot_skill_sets_delete`](crate::SlackClient::slackbot_skill_sets_delete) | Deletes a Slackbot skill set. The skills in it, and their library entries, are kept. |
+//! | [`slackbot.skillSets.info`](https://docs.slack.dev/reference/methods/slackbot.skillSets.info) | [`slackbot_skill_sets_info`](crate::SlackClient::slackbot_skill_sets_info) | Returns one Slackbot skill set and the skills in it, in display order. |
+//! | [`slackbot.skillSets.items.add`](https://docs.slack.dev/reference/methods/slackbot.skillSets.items.add) | [`slackbot_skill_sets_items_add`](crate::SlackClient::slackbot_skill_sets_items_add) | Adds skills to a Slackbot skill set. |
+//! | [`slackbot.skillSets.items.remove`](https://docs.slack.dev/reference/methods/slackbot.skillSets.items.remove) | [`slackbot_skill_sets_items_remove`](crate::SlackClient::slackbot_skill_sets_items_remove) | Removes skills from a Slackbot skill set. |
+//! | [`slackbot.skillSets.library.add`](https://docs.slack.dev/reference/methods/slackbot.skillSets.library.add) | [`slackbot_skill_sets_library_add`](crate::SlackClient::slackbot_skill_sets_library_add) | Adds a Slackbot skill set to the caller's library. |
+//! | [`slackbot.skillSets.library.remove`](https://docs.slack.dev/reference/methods/slackbot.skillSets.library.remove) | [`slackbot_skill_sets_library_remove`](crate::SlackClient::slackbot_skill_sets_library_remove) | Removes a Slackbot skill set from the caller's library. |
+//! | [`slackbot.skillSets.list`](https://docs.slack.dev/reference/methods/slackbot.skillSets.list) | [`slackbot_skill_sets_list`](crate::SlackClient::slackbot_skill_sets_list) | Lists Slackbot skill sets from the caller's point of view. The skills in each set are not included. |
+//! | [`slackbot.skillSets.update`](https://docs.slack.dev/reference/methods/slackbot.skillSets.update) | [`slackbot_skill_sets_update`](crate::SlackClient::slackbot_skill_sets_update) | Changes a Slackbot skill set's display name or description. |
+//! | [`slackbot.skills.create`](https://docs.slack.dev/reference/methods/slackbot.skills.create) | [`slackbot_skills_create`](crate::SlackClient::slackbot_skills_create) | Creates a skill from markdown instructions, or turns an existing canvas the caller owns into a skill. |
+//! | [`slackbot.skills.delete`](https://docs.slack.dev/reference/methods/slackbot.skills.delete) | [`slackbot_skills_delete`](crate::SlackClient::slackbot_skills_delete) | Deletes a Slackbot skill and its canvas, and removes it from every library, skill set, and the org catalog. |
+//! | [`slackbot.skills.info`](https://docs.slack.dev/reference/methods/slackbot.skills.info) | [`slackbot_skills_info`](crate::SlackClient::slackbot_skills_info) | Returns one Slackbot skill, including its instructions. |
+//! | [`slackbot.skills.library.add`](https://docs.slack.dev/reference/methods/slackbot.skills.library.add) | [`slackbot_skills_library_add`](crate::SlackClient::slackbot_skills_library_add) | Turns a skill on in the caller's Slackbot library. |
+//! | [`slackbot.skills.library.remove`](https://docs.slack.dev/reference/methods/slackbot.skills.library.remove) | [`slackbot_skills_library_remove`](crate::SlackClient::slackbot_skills_library_remove) | Turns a skill off in the caller's Slackbot library. |
+//! | [`slackbot.skills.list`](https://docs.slack.dev/reference/methods/slackbot.skills.list) | [`slackbot_skills_list`](crate::SlackClient::slackbot_skills_list) | Lists Slackbot skills from the caller's point of view. Instructions are not included. |
+//! | [`slackbot.skills.update`](https://docs.slack.dev/reference/methods/slackbot.skills.update) | [`slackbot_skills_update`](crate::SlackClient::slackbot_skills_update) | Changes a Slackbot skill's instructions or metadata. |
 //! | [`stars.add`](https://docs.slack.dev/reference/methods/stars.add) | [`stars_add`](crate::SlackClient::stars_add) | Save an item for later. Formerly known as adding a star. |
 //! | [`stars.list`](https://docs.slack.dev/reference/methods/stars.list) | [`stars_list`](crate::SlackClient::stars_list) | Listed a user's saved items, formerly known as stars. |
 //! | [`stars.remove`](https://docs.slack.dev/reference/methods/stars.remove) | [`stars_remove`](crate::SlackClient::stars_remove) | Removes a saved item (star) from an item. |
@@ -309,6 +348,9 @@
 //! | [`team.integrationLogs`](https://docs.slack.dev/reference/methods/team.integrationLogs) | [`team_integration_logs`](crate::SlackClient::team_integration_logs) | Gets the integration logs for the current team. |
 //! | [`team.preferences.list`](https://docs.slack.dev/reference/methods/team.preferences.list) | [`team_preferences_list`](crate::SlackClient::team_preferences_list) | Retrieve a list of a workspace's team preferences. |
 //! | [`team.profile.get`](https://docs.slack.dev/reference/methods/team.profile.get) | [`team_profile_get`](crate::SlackClient::team_profile_get) | Retrieve a team's profile. |
+//! | [`todos.create`](https://docs.slack.dev/reference/methods/todos.create) | [`todos_create`](crate::SlackClient::todos_create) | Creates a to-do for the calling user, either a free-text to-do or one sourced from a Slack message. |
+//! | [`todos.list`](https://docs.slack.dev/reference/methods/todos.list) | [`todos_list`](crate::SlackClient::todos_list) | Returns the user's to-dos: saved messages and files, manually created to-dos, and Salesforce task to-dos. |
+//! | [`todos.update`](https://docs.slack.dev/reference/methods/todos.update) | [`todos_update`](crate::SlackClient::todos_update) | Updates one of the user's to-dos: mark it complete, reschedule it, snooze it, or retitle a manual to-do. |
 //! | [`tooling.tokens.rotate`](https://docs.slack.dev/reference/methods/tooling.tokens.rotate) | [`tooling_tokens_rotate`](crate::SlackClient::tooling_tokens_rotate) | Exchanges a refresh token for a new app configuration token. |
 //! | [`usergroups.create`](https://docs.slack.dev/reference/methods/usergroups.create) | [`usergroups_create`](crate::SlackClient::usergroups_create) | Create a User Group. |
 //! | [`usergroups.disable`](https://docs.slack.dev/reference/methods/usergroups.disable) | [`usergroups_disable`](crate::SlackClient::usergroups_disable) | Disable an existing User Group. |
@@ -353,6 +395,7 @@ mod admin_emoji;
 mod admin_functions;
 mod admin_invite_requests;
 mod admin_roles;
+mod admin_slackbot;
 mod admin_teams;
 mod admin_usergroups;
 mod admin_users;
@@ -384,8 +427,10 @@ mod reminders;
 mod rtm;
 mod search;
 mod slack_lists;
+mod slackbot;
 mod stars;
 mod team;
+mod todos;
 mod tooling;
 mod usergroups;
 mod users;
@@ -402,6 +447,7 @@ pub use admin_emoji::*;
 pub use admin_functions::*;
 pub use admin_invite_requests::*;
 pub use admin_roles::*;
+pub use admin_slackbot::*;
 pub use admin_teams::*;
 pub use admin_usergroups::*;
 pub use admin_users::*;
@@ -433,8 +479,10 @@ pub use reminders::*;
 pub use rtm::*;
 pub use search::*;
 pub use slack_lists::*;
+pub use slackbot::*;
 pub use stars::*;
 pub use team::*;
+pub use todos::*;
 pub use tooling::*;
 pub use usergroups::*;
 pub use users::*;

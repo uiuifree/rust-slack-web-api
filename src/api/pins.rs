@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[non_exhaustive]
 pub struct PinsAddRequest {
-    /// Channel to pin the messsage to. You must also include a `timestamp` when pinning messages.
+    /// Channel to pin the message to. You must also include a `timestamp` when pinning messages.
     pub channel: String,
     /// Timestamp of the message to pin. You must also include the `channel`.
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -316,6 +316,8 @@ VEC_OVERRIDES = {
 MAP_KEYS = {
     ("AdminEmojiListResponse", "emoji"),
     ("EmojiListResponse", "emoji"),
+    # リンクの列の attachment はリンク先の URL がキー
+    ("SlackListsItemsCreateResponseItemFieldsLink", "attachment"),
 }
 
 
@@ -376,7 +378,7 @@ def arg_type(method, a):
             return "Vec<serde_json::Value>", True
         if name in ("items", "users", "changes", "term_clauses", "permissions", "initial_fields", "schema", "cells",
                     "chunks", "loading_messages", "comments", "workspace_filter", "slack_connect_pref_filter",
-                    "restricted_subjects", "trusted_cidr", "trusted_asns") and not re.match(r"^[A-Za-z0-9_, ]+$", ex):
+                    "restricted_subjects", "trusted_cidr", "trusted_asns", "commands", "mcp_servers") and not re.match(r"^[A-Za-z0-9_, ]+$", ex):
             return "Vec<serde_json::Value>", True
         return "Vec<String>", ex.startswith("[")
     if t is None and name in INT_ARGS:

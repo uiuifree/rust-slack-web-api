@@ -1134,6 +1134,79 @@ pub struct AdminConversationsInviteResponse {
     pub warning: Option<String>,
 }
 
+/// Arguments for the Slack Web API method [`admin.conversations.kick`](https://docs.slack.dev/reference/methods/admin.conversations.kick): Remove multiple users from a conversation. Admin version of conversations.kick with support for bulk user removal.
+///
+/// Send it with [`SlackClient::admin_conversations_kick`].
+#[doc(alias = "admin.conversations.kick")]
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
+pub struct AdminConversationsKickRequest {
+    /// ID of conversation to remove users from.
+    pub channel_id: String,
+    /// The users to remove from the channel.
+    pub user_ids: Vec<String>,
+}
+
+impl AdminConversationsKickRequest {
+    pub fn new(channel_id: impl Into<String>, user_ids: Vec<String>) -> Self {
+        Self {
+            channel_id: channel_id.into(),
+            user_ids,
+        }
+    }
+}
+
+impl SlackApiMethod for AdminConversationsKickRequest {
+    const METHOD: &'static str = "admin.conversations.kick";
+    type Response = AdminConversationsKickResponse;
+}
+
+/// Successful response of the Slack Web API method [`admin.conversations.kick`](https://docs.slack.dev/reference/methods/admin.conversations.kick).
+#[doc(alias = "admin.conversations.kick")]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AdminConversationsKickResponse {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub removed_user_ids: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub failed_user_ids: Vec<AdminConversationsKickResponseFailedUserIds>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub warning: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_object",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub response_metadata: Option<ResponseMetadata>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AdminConversationsKickResponseFailedUserIds {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub user_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub error: Option<String>,
+}
+
 /// Arguments for the Slack Web API method [`admin.conversations.linkObjects`](https://docs.slack.dev/reference/methods/admin.conversations.linkObjects): Link a Salesforce record to a channel
 ///
 /// Send it with [`SlackClient::admin_conversations_link_objects`].
@@ -1555,7 +1628,7 @@ pub struct AdminConversationsSearchRequest {
         serialize_with = "crate::form::as_json"
     )]
     pub connected_team_ids: Option<Vec<String>>,
-    /// Name of the the channel to query by.
+    /// Name of the channel to query by.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub query: Option<String>,
     /// Maximum number of items to be returned. Must be between 1 - 20 both inclusive. Default is 10.
@@ -2407,6 +2480,25 @@ impl SlackClient {
         &self,
         request: &AdminConversationsInviteRequest,
     ) -> Result<AdminConversationsInviteResponse, SlackError> {
+        self.call(request).await
+    }
+
+    /// Calls the Slack Web API method [`admin.conversations.kick`](https://docs.slack.dev/reference/methods/admin.conversations.kick): Remove multiple users from a conversation. Admin version of conversations.kick with support for bulk user removal.
+    ///
+    /// Required scopes:
+    ///
+    /// - user token: `admin.conversations:write`
+    ///
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SlackError::Api`] when Slack answers `"ok": false`; see [`SlackClient::call`] for the other cases.
+    #[doc(alias = "admin.conversations.kick")]
+    pub async fn admin_conversations_kick(
+        &self,
+        request: &AdminConversationsKickRequest,
+    ) -> Result<AdminConversationsKickResponse, SlackError> {
         self.call(request).await
     }
 

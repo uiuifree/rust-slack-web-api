@@ -39,6 +39,192 @@
   "responses": []
  },
  {
+  "name": "admin.analytics.members.activity",
+  "summary": "Retrieves activity metrics for each member of an organization or workspace for one day.",
+  "http_method": "GET",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.analytics:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "date",
+    "type": null,
+    "required": false,
+    "description": "The day to report on, as `YYYY-MM-DD` in UTC. Each metric counts that day's activity. Defaults to the most recent day with data. The response's `available_date_range` gives the earliest and latest days you can request.",
+    "example": "2026-09-30",
+    "default": null
+   },
+   {
+    "name": "team_id",
+    "type": "string",
+    "required": false,
+    "description": "Workspace ID to scope the results to. With an organization-level token, omit it for organization-wide results. A workspace-level token may only pass its own workspace.",
+    "example": "T1234567890",
+    "default": null
+   },
+   {
+    "name": "member_types",
+    "type": "array",
+    "required": false,
+    "description": "Comma-separated list of member types to include. Omit to include every member type.",
+    "example": "single_channel_guests,multi_channel_guests",
+    "default": null
+   },
+   {
+    "name": "user_ids",
+    "type": "array",
+    "required": false,
+    "description": "Comma-separated list of user IDs to return. Use `admin.analytics.members.metadata`, which supports searching by name and email, to find them; this method never returns names or email addresses. Up to 500 IDs. Deactivated members may be included. Omit to return every member.",
+    "example": "U0123ABCD,U0456EFGH",
+    "default": null
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first \"page\" of the collection.",
+    "example": "Y3Vyc29yX21hcms6QW9JSUtqWTA=",
+    "default": null
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "Maximum number of members to return. Max allowed is 500.",
+    "example": null,
+    "default": "100"
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "date": "2026-09-30",
+    "available_date_range": {
+     "start_date": "2025-11-01",
+     "end_date": "2026-09-30"
+    },
+    "members": [
+     {
+      "user_id": "U0123ABCD",
+      "team_id": "E0123ABCD",
+      "enterprise_id": "E0123ABCD",
+      "date_created": 1600000000,
+      "account_type": "member",
+      "is_admin": false,
+      "is_owner": false,
+      "is_primary_owner": false,
+      "is_restricted": false,
+      "is_ultra_restricted": false,
+      "date_last_active": 1760054400,
+      "active_day_count": 1,
+      "message_count": 14,
+      "reaction_count": 3,
+      "ai_usage_count": 2
+     }
+    ],
+    "total_count": 1250,
+    "response_metadata": {
+     "next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+    }
+   }
+  ]
+ },
+ {
+  "name": "admin.analytics.members.metadata",
+  "summary": "Retrieves profile metadata for each member of an organization or workspace.",
+  "http_method": "GET",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.analytics:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "include_deactivated_since",
+    "type": null,
+    "required": false,
+    "description": "Also return members deactivated on or after this day, as `YYYY-MM-DD` in UTC. Without it, only active members are returned.",
+    "example": "2026-09-01",
+    "default": null
+   },
+   {
+    "name": "team_id",
+    "type": "string",
+    "required": false,
+    "description": "Workspace ID to scope the results to. With an organization-level token, omit it for organization-wide results. A workspace-level token may only pass its own workspace.",
+    "example": "T1234567890",
+    "default": null
+   },
+   {
+    "name": "member_types",
+    "type": "array",
+    "required": false,
+    "description": "Comma-separated list of member types to include. Omit to include every member type.",
+    "example": "single_channel_guests,multi_channel_guests",
+    "default": null
+   },
+   {
+    "name": "query",
+    "type": "string",
+    "required": false,
+    "description": "Space-delimited search terms matched against member names, and against email addresses when the organization shows them. When the organization hides email addresses, or hides guest email addresses, the search does not match on email at all, so a hidden address cannot be recovered by searching for it. Only matching members are returned.",
+    "example": "jane doe",
+    "default": null
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first \"page\" of the collection.",
+    "example": "Y3Vyc29yX21hcms6QW9JSUtqWTA=",
+    "default": null
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "Maximum number of members to return. Max allowed is 500.",
+    "example": null,
+    "default": "100"
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "members": [
+     {
+      "user_id": "U0123ABCD",
+      "team_id": "E0123ABCD",
+      "enterprise_id": "E0123ABCD",
+      "date_created": 1600000000,
+      "username": "jane.doe",
+      "real_name": "Jane Doe",
+      "display_name": "jane",
+      "user_title": "Staff Engineer",
+      "email": "jane.doe@example.com",
+      "workspaces": {
+       "T0123ABCD": "Engineering",
+       "T0456EFGH": "Design"
+      },
+      "department": "Platform",
+      "cost_center": "CC-1234",
+      "country": "US"
+     }
+    ],
+    "response_metadata": {
+     "next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="
+    },
+    "total_count": 1250
+   }
+  ]
+ },
+ {
   "name": "admin.analytics.messages.activity",
   "summary": "Retrieves activity metrics for messages from a given channel.",
   "http_method": "GET",
@@ -144,7 +330,7 @@
   "name": "admin.analytics.messages.metadata",
   "summary": "Retrieves metadata for a list of messages from a given channel.",
   "http_method": "GET",
-  "rate_limit": "1200 requests per minute with a burst allowance of 2000.",
+  "rate_limit": "t5",
   "scopes": {
    "user": [
     "admin.analytics:read"
@@ -216,6 +402,175 @@
     ],
     "response_metadata": {
      "next_cursor": "abcd..."
+    }
+   }
+  ]
+ },
+ {
+  "name": "admin.analytics.slackbot.skills",
+  "summary": "Retrieve per-user Slackbot skill usage for an Enterprise organization on a single date.",
+  "http_method": "GET",
+  "rate_limit": "t3",
+  "scopes": {
+   "user": [
+    "admin.analytics:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "date",
+    "type": null,
+    "required": false,
+    "description": "The date to retrieve the analytics data for, expressed as `YYYY-MM-DD` in UTC. If not provided, defaults to the latest date with available data. The response's `available_date_range` gives the earliest and latest dates you can request.",
+    "example": "2026-09-13",
+    "default": null
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first \"page\" of the collection.",
+    "example": "rINXW545qlMoCHsOvVoSbLyn",
+    "default": null
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "Maximum number of skill entries to return per page, counted across all rows. Defaults to 500. Max allowed is 1000.",
+    "example": null,
+    "default": "500"
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "date": "2026-09-13",
+    "available_date_range": {
+     "start_date": "2025-09-14",
+     "end_date": "2026-09-13"
+    },
+    "skill_usage": [
+     {
+      "date": "2026-09-13",
+      "enterprise_id": "E123ABC456",
+      "user_id": "W111AAA111",
+      "email_address": "person@acme.com",
+      "skills": [
+       {
+        "id": "F111AAA111",
+        "name": "Summarize Channel",
+        "use_count": 5,
+        "added_count": 2,
+        "shared_count": 1
+       },
+       {
+        "id": "F222BBB222",
+        "name": "Draft Reply",
+        "use_count": 3,
+        "added_count": 1,
+        "shared_count": 0
+       }
+      ]
+     },
+     {
+      "date": "2026-09-13",
+      "enterprise_id": "E123ABC456",
+      "user_id": "W222BBB222",
+      "skills": [
+       {
+        "id": "F111AAA111",
+        "name": "Summarize Channel",
+        "use_count": 1,
+        "added_count": 0,
+        "shared_count": 0
+       }
+      ]
+     }
+    ],
+    "response_metadata": {
+     "next_cursor": "rINXW545qlMoCHsOvVoSbLyn"
+    }
+   }
+  ]
+ },
+ {
+  "name": "admin.analytics.slackbot.tools",
+  "summary": "Retrieve per-user Slackbot tool usage for an Enterprise organization on a single date.",
+  "http_method": "GET",
+  "rate_limit": "t3",
+  "scopes": {
+   "user": [
+    "admin.analytics:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "date",
+    "type": null,
+    "required": false,
+    "description": "The date to retrieve the analytics data for, expressed as `YYYY-MM-DD` in UTC. If not provided, defaults to the latest date with available data. The response's `available_date_range` gives the earliest and latest dates you can request.",
+    "example": "2026-09-13",
+    "default": null
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Default value fetches the first \"page\" of the collection.",
+    "example": "rINXW545qlMoCHsOvVoSbLyn",
+    "default": null
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "Maximum number of tool entries to return per page, counted across all rows. Defaults to 500. Max allowed is 1000.",
+    "example": null,
+    "default": "500"
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "date": "2026-09-13",
+    "available_date_range": {
+     "start_date": "2025-09-14",
+     "end_date": "2026-09-13"
+    },
+    "tool_usage": [
+     {
+      "date": "2026-09-13",
+      "enterprise_id": "E123ABC456",
+      "user_id": "W111AAA111",
+      "email_address": "person@acme.com",
+      "tools": [
+       {
+        "name": "Web Search",
+        "use_count": 5
+       },
+       {
+        "name": "Update Slack Canvas",
+        "use_count": 3
+       }
+      ]
+     },
+     {
+      "date": "2026-09-13",
+      "enterprise_id": "E123ABC456",
+      "user_id": "W222BBB222",
+      "tools": [
+       {
+        "name": "Web Search",
+        "use_count": 1
+       }
+      ]
+     }
+    ],
+    "response_metadata": {
+     "next_cursor": "rINXW545qlMoCHsOvVoSbLyn"
     }
    }
   ]
@@ -961,7 +1316,7 @@
     "name": "usergroup_ids",
     "type": "array",
     "required": false,
-    "description": "List of encoded usergroup IDs",
+    "description": "List of encoded usergroup IDs the permission applies to. With named\\_entities the listed groups may access the app; with named\\_entities\\_exclude they may not",
     "example": "S00000001,S00000002",
     "default": null
    },
@@ -2469,6 +2824,64 @@
   ]
  },
  {
+  "name": "admin.conversations.kick",
+  "summary": "Remove multiple users from a conversation. Admin version of conversations.kick with support for bulk user removal.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.conversations:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel_id",
+    "type": null,
+    "required": true,
+    "description": "ID of conversation to remove users from.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "user_ids",
+    "type": "array",
+    "required": true,
+    "description": "The users to remove from the channel.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "removed_user_ids": [
+     "U12345",
+     "U67890"
+    ],
+    "failed_user_ids": []
+   },
+   {
+    "ok": true,
+    "removed_user_ids": [
+     "U12345"
+    ],
+    "failed_user_ids": [
+     {
+      "user_id": "U67890",
+      "error": "not_in_channel"
+     }
+    ],
+    "warning": "failed_for_some_users",
+    "response_metadata": {
+     "warnings": [
+      "failed_for_some_users"
+     ]
+    }
+   }
+  ]
+ },
+ {
   "name": "admin.conversations.linkObjects",
   "summary": "Link a Salesforce record to a channel",
   "http_method": "POST",
@@ -2788,7 +3201,7 @@
     "name": "query",
     "type": "string",
     "required": false,
-    "description": "Name of the the channel to query by.",
+    "description": "Name of the channel to query by.",
     "example": "announcement",
     "default": null
    },
@@ -3923,6 +4336,223 @@
   ]
  },
  {
+  "name": "admin.slackbot.skills.list",
+  "summary": "Lists metadata for Slackbot skills owned by an organization.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.skills:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "category",
+    "type": "string",
+    "required": false,
+    "description": "Only return skills in this built-in category. Cannot be combined with `custom_category_id`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Continuation from the previous page. Keep all filters and sorting unchanged. Pages can be empty while a continuation remains; continue until next\\_cursor is empty. Changes during traversal may move results; pagination is not a snapshot.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "The maximum number of skills to return. Fewer may be returned even when more remain.",
+    "example": null,
+    "default": "100"
+   },
+   {
+    "name": "creator_ids",
+    "type": "array",
+    "required": false,
+    "description": "Only return skills created by these users. Accepts U or W user IDs.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "publish_status",
+    "type": "string",
+    "required": false,
+    "description": "Filter by publication to the org catalog.",
+    "example": null,
+    "default": "all"
+   },
+   {
+    "name": "auto_enabled_status",
+    "type": "string",
+    "required": false,
+    "description": "Filter by org deployment, independently of publication.",
+    "example": null,
+    "default": "all"
+   },
+   {
+    "name": "sort",
+    "type": "string",
+    "required": false,
+    "description": "Sort across the inventory. Name uses case-insensitive ordering. Unedited skills use their creation date for date\\_updated sorting.",
+    "example": null,
+    "default": "name"
+   },
+   {
+    "name": "sort_dir",
+    "type": "string",
+    "required": false,
+    "description": "Sort direction; file ID breaks ties.",
+    "example": null,
+    "default": "asc"
+   },
+   {
+    "name": "custom_category_id",
+    "type": "string",
+    "required": false,
+    "description": "Only return skills in this custom category from the caller's organization. Requires custom categories to be enabled for the caller. Cannot be combined with `category`.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skills": [
+     {
+      "id": "F0123ABCD",
+      "display_name": "Daily priorities",
+      "description": "Reviews information from Slack and your calendar to suggest priorities for the day.",
+      "category": "productivity",
+      "creator_id": "U0123ABCD",
+      "date_created": 1790000000,
+      "date_updated": 1790100000,
+      "visibility": "invite_only",
+      "is_official": false,
+      "usage_count": 1840,
+      "library_count": 312,
+      "auto_enabled": {
+       "permission_type": "named_entities",
+       "usergroup_ids": [
+        "S0123ABCD"
+       ]
+      }
+     }
+    ],
+    "response_metadata": {
+     "next_cursor": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "admin.slackbot.skills.publish",
+  "summary": "Publishes Slackbot skills to an organization's catalog.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_ids",
+    "type": "array",
+    "required": true,
+    "description": "One to 50 skill IDs. Successful items are not rolled back if other items fail.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "admin.slackbot.skills.setAutoEnabled",
+  "summary": "Sets who a Slackbot skill is automatically turned on for.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_id",
+    "type": "string",
+    "required": true,
+    "description": "Canvas skill to deploy.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "permission_type",
+    "type": "string",
+    "required": true,
+    "description": "Deployment audience.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "usergroup_ids",
+    "type": "array",
+    "required": false,
+    "description": "One to 100 user groups for named\\_entities. Duplicates count toward the input limit and are stored once. Omit for other permission types.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill_id": "F0123ABCD",
+    "permission_type": "named_entities",
+    "usergroup_ids": [
+     "S0123ABCD"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "admin.slackbot.skills.unpublish",
+  "summary": "Removes Slackbot skills from the org catalog, preserving access, libraries, and deployments.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_ids",
+    "type": "array",
+    "required": true,
+    "description": "One to 50 skill IDs. Successful items are not rolled back if other items fail.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
   "name": "admin.teams.admins.list",
   "summary": "List all of the admins on a given workspace.",
   "http_method": "GET",
@@ -4424,7 +5054,7 @@
     "type": "string",
     "required": true,
     "description": "ID of the usergroup to add users to",
-    "example": "S0604QSJC",
+    "example": "S0123ABC456",
     "default": null
    },
    {
@@ -4432,7 +5062,7 @@
     "type": "array",
     "required": true,
     "description": "The encoded user IDs to add to the usergroup, provided as a JSON array or a comma-separated string.",
-    "example": "U060R4BJ4,U060RNRCZ",
+    "example": "U1111AAA111,U222BBB222",
     "default": null
    }
   ],
@@ -4441,7 +5071,7 @@
     "ok": true,
     "invalid_users": [
      {
-      "user_id": "U060RNRCZ",
+      "user_id": "U222BBB222",
       "reason": "guest_user"
      }
     ]
@@ -4891,6 +5521,78 @@
   ]
  },
  {
+  "name": "admin.users.access.pause",
+  "summary": "Pause access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.users:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "user_ids",
+    "type": "array",
+    "required": true,
+    "description": "IDs of frontline members in the authenticated organization. Valid users are queued; rejected IDs are returned in invalid\\_users.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "reason",
+    "type": "string",
+    "required": false,
+    "description": "Optional explanation for the access change.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "invalid_users": []
+   }
+  ]
+ },
+ {
+  "name": "admin.users.access.resume",
+  "summary": "Resume access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.users:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "user_ids",
+    "type": "array",
+    "required": true,
+    "description": "IDs of frontline members in the authenticated organization. Valid users are queued; rejected IDs are returned in invalid\\_users.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "reason",
+    "type": "string",
+    "required": false,
+    "description": "Optional explanation for the access change.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "invalid_users": []
+   }
+  ]
+ },
+ {
   "name": "admin.users.assign",
   "summary": "Add an Enterprise user to a workspace.",
   "http_method": "POST",
@@ -4940,6 +5642,33 @@
     "required": false,
     "description": "Comma separated values of channel IDs to add user in the new workspace.",
     "example": "C123,C3456",
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "admin.users.deactivate",
+  "summary": "Deactivate a user from an enterprise organization and all its workspaces.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "admin.users:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "user_id",
+    "type": "string",
+    "required": true,
+    "description": "The ID of the user to deactivate.",
+    "example": "W12345678",
     "default": null
    }
   ],
@@ -6267,6 +6996,607 @@
   "responses": []
  },
  {
+  "name": "agents.conversations.archive",
+  "summary": "Archives a code channel, optionally recording a summary message on the channel.",
+  "http_method": null,
+  "rate_limit": null,
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel_id",
+    "type": "string",
+    "required": true,
+    "description": "ID of the code channel to archive.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "summary_message_ts",
+    "type": "string",
+    "required": false,
+    "description": "Timestamp of a message in the code channel to share back as a thread reply on the origin message. Requires the channel to have an `origin_link` set.",
+    "example": "1234567890.123456",
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.create",
+  "summary": "Creates a dedicated code channel for an agent session.",
+  "http_method": null,
+  "rate_limit": null,
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "name",
+    "type": "string",
+    "required": true,
+    "description": "A friendly display name for the code channel. Optional when `origin_channel_id` and `origin_message_ts` are provided — in that case the channel is named from the origin message and re-titled automatically. Required when no origin link is given.",
+    "example": "Help me debug auth flow",
+    "default": null
+   },
+   {
+    "name": "team_id",
+    "type": "string",
+    "required": false,
+    "description": "Encoded team id to create the channel in. Required for org tokens when `origin_channel_id` is not provided. When omitted, the workspace is derived from the origin channel.",
+    "example": "T1234567890",
+    "default": null
+   },
+   {
+    "name": "session_id",
+    "type": "string",
+    "required": false,
+    "description": "An opaque identifier for the agent session. When provided, the call is idempotent: if a channel already exists for this `session_id`, it is returned instead of creating a new one.",
+    "example": "ses_abc123",
+    "default": null
+   },
+   {
+    "name": "is_private",
+    "type": "boolean",
+    "required": false,
+    "description": "Whether the code channel is private. When omitted, the channel matches the privacy of `origin_channel_id`, or is public if no origin is given. An explicit value is always honored, even if it differs from the origin channel's privacy: passing `false` creates a public channel from a private origin.",
+    "example": "true",
+    "default": null
+   },
+   {
+    "name": "origin_channel_id",
+    "type": "string",
+    "required": false,
+    "description": "The channel ID where the agent session was initiated from. Must be provided together with `origin_message_ts`. The channel must be accessible to the calling user and must not be externally shared (Slack Connect). When `team_id` is omitted with an org token, the channel is created in the same workspace as this origin channel.",
+    "example": "C1234567890",
+    "default": null
+   },
+   {
+    "name": "origin_message_ts",
+    "type": "string",
+    "required": false,
+    "description": "The message timestamp in the origin channel that started the agent session. Must be provided together with `origin_channel_id`. The author of this message is automatically invited to the newly created code channel.",
+    "example": "1234567890.123456",
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "channel_id": "C9876543210"
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.getCanvas",
+  "summary": "Fetches a canvas attached to an agent session channel in a single round-trip.",
+  "http_method": null,
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel",
+    "type": "string",
+    "required": true,
+    "description": "ID of the agent session channel the canvas belongs to.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "canvas_id",
+    "type": null,
+    "required": true,
+    "description": "Encoded ID of the canvas to fetch.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "content_format",
+    "type": "string",
+    "required": false,
+    "description": "Format to render the canvas content in. Defaults to markdown.",
+    "example": null,
+    "default": "markdown"
+   },
+   {
+    "name": "include_resolved",
+    "type": "boolean",
+    "required": false,
+    "description": "Whether to include resolved comment threads in the response. Defaults to false.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "canvas_id": "F1234567890",
+    "title": "Migration plan",
+    "content": "# Migration plan\n\n1. Inventory cron jobs…",
+    "comments": [
+     {
+      "id": "An12345",
+      "ts": "1717180000.000100",
+      "user_id": "U2345678901",
+      "text": "Can we do the billing jobs last?",
+      "quoted_text": "1. Inventory cron jobs",
+      "is_resolved": false,
+      "replies": [
+       {
+        "ts": "1717180100.000200",
+        "user_id": "U3456789012",
+        "text": "+1, those are the riskiest"
+       }
+      ],
+      "has_more_replies": false
+     }
+    ],
+    "has_more_comments": false
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.listViews",
+  "summary": "Lists the views currently attached to a code channel.",
+  "http_method": null,
+  "rate_limit": null,
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel_id",
+    "type": "string",
+    "required": true,
+    "description": "ID of the code channel to list views for.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "views": [
+     {
+      "view_id": "Ct0123456789",
+      "view_key": "reports/coverage.html",
+      "file_id": "F0123456789",
+      "label": "Coverage",
+      "content_version": 3,
+      "date_added": 1794500000
+     }
+    ],
+    "session_views": [
+     {
+      "view_id": "Ct0123456789",
+      "type": "html",
+      "view_key": "reports/coverage.html",
+      "name": "Coverage",
+      "file_id": "F0123456789",
+      "owner_bot_user_id": "U0123456789",
+      "content_version": 3,
+      "date_added": 1794500000
+     },
+     {
+      "view_id": "code",
+      "type": "diff",
+      "file_id": "F0123456790",
+      "content_version": 2,
+      "date_added": 1794500100
+     },
+     {
+      "view_id": "Ct0123456791",
+      "type": "diff",
+      "view_key": "diffs/retry-fix",
+      "name": "Retry fix",
+      "file_id": "F0123456791",
+      "owner_bot_user_id": "U0123456789",
+      "content_version": 1,
+      "date_added": 1794500150
+     },
+     {
+      "view_id": "Ct0123456792",
+      "type": "list",
+      "name": "Launch checklist",
+      "file_id": "F0123456792",
+      "owner_bot_user_id": "U0123456789",
+      "content_version": 1,
+      "date_added": 1794500180
+     },
+     {
+      "view_id": "Ct0123456790",
+      "type": "pull_request",
+      "view_key": "borant/billing#42",
+      "name": "Migrate billing cron",
+      "pr_url": "https://github.com/borant/billing/pull/42",
+      "owner_bot_user_id": "U0123456789",
+      "content_version": 1,
+      "date_added": 1794500200
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.removeView",
+  "summary": "Removes a view from a code channel.",
+  "http_method": null,
+  "rate_limit": null,
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel_id",
+    "type": "string",
+    "required": true,
+    "description": "ID of the code channel to remove the view from.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "view_key",
+    "type": "string",
+    "required": false,
+    "description": "Agent-assigned key of the view to remove. For a `canvas` or `list` view, pass the canvas or list ID. The Code tab diff has no `view_key`, so this never removes it. Provide exactly one of view\\_key or view\\_id.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "view_id",
+    "type": "string",
+    "required": false,
+    "description": "Encoded channel tab ID of the view to remove, as returned by `agents.conversations.setView` or `agents.conversations.listViews`. The Code tab diff's ID is always `code`; a keyed diff's ID is its tab's ID. Provide exactly one of view\\_key or view\\_id.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "channel_id": "C9876543210",
+    "view_id": "T1234567890"
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.setCanvasContent",
+  "summary": "Replaces the full markdown content of a canvas attached to a code channel, preserving the comment threads on the sections your agent didn't change.",
+  "http_method": null,
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel",
+    "type": "string",
+    "required": true,
+    "description": "ID of the agent session channel the canvas is attached to.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "canvas_id",
+    "type": null,
+    "required": true,
+    "description": "Encoded ID of the canvas whose content to replace.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "content",
+    "type": "string",
+    "required": true,
+    "description": "The full new canvas content as markdown. The server diffs this against the current content and applies only the changed sections.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "canvas_id": "F1234567890",
+    "sections_changed_count": 2
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.setCommands",
+  "summary": "Registers the set of slash commands your agent offers in a code channel.",
+  "http_method": null,
+  "rate_limit": null,
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel_id",
+    "type": "string",
+    "required": true,
+    "description": "ID of the code channel to register commands for.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "commands",
+    "type": "array",
+    "required": true,
+    "description": "Full set of commands to register for the calling agent in this channel, replacing that agent's previously registered set. Pass an empty array to clear the agent's commands. At most 10 commands may exist across all agents in the channel; names must be unique within the set and must not collide with builtin Slack commands.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "channel_id": "C9876543210",
+    "command_count": 3
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.setProperties",
+  "summary": "Sets properties on a code channel: context bar items and external resource details.",
+  "http_method": null,
+  "rate_limit": null,
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel_id",
+    "type": "string",
+    "required": true,
+    "description": "ID of the code channel to update.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "required": false,
+    "description": "New display title for the agent session.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "status",
+    "type": "string",
+    "required": false,
+    "description": "New status for the agent session.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "code_channel",
+    "type": "object",
+    "required": false,
+    "description": "Code channel properties to set. Only provided fields are updated.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "agent_resource",
+    "type": "object",
+    "required": false,
+    "description": "Agent resource properties to set. Only provided fields are updated.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "channel_id": "C9876543210"
+   }
+  ]
+ },
+ {
+  "name": "agents.conversations.setView",
+  "summary": "Creates or updates a view in a code channel. Views can render HTML, diffs, Block Kit, canvases, Slack Lists, or GitHub pull requests as tabs alongside the conversation.",
+  "http_method": null,
+  "rate_limit": null,
+  "scopes": {
+   "bot": [
+    "code_channels:manage"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "channel_id",
+    "type": "string",
+    "required": true,
+    "description": "ID of the code channel to render the view in.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "type",
+    "type": null,
+    "required": false,
+    "description": "The kind of view to create or update: `html`, `diff`, `block_kit`, `canvas`, `list`, or `pull_request`. Defaults to `html`. Determines which other arguments are required: `html` requires exactly one of `content` or `file_id`, `diff` requires `content`, `block_kit` requires `blocks`, `canvas` requires `canvas_id`, `list` requires `list_id`, and `pull_request` requires `pr_url` and `view_key`.",
+    "example": null,
+    "default": "html"
+   },
+   {
+    "name": "view_key",
+    "type": "string",
+    "required": false,
+    "description": "Agent-assigned stable identity for the view (for example, the source file path on the agent's machine, or `owner/repo#number` for a pull request). Used as the upsert key: calls with the same `view_key` and `type` update the same view. Required for `html`, `block_kit`, and `pull_request` views. Optional for `diff`: omit it to write the channel's Code tab diff, or pass one to create or update a keyed diff with its own tab. Ignored for `canvas` and `list` (the canvas or list identifies the view).",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "content",
+    "type": "string",
+    "required": false,
+    "description": "View content. For `html`, a full self-contained HTML document; for `diff`, raw unified diff text. Capped at 1,000,000 bytes; larger content returns `content_too_large`. The cap is enforced by the handler (not schema `maxLength`) so the documented error code actually surfaces instead of a generic argument-validation failure. Required when `type` is `diff`. For `html`, pass exactly one of `content` or `file_id`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "file_id",
+    "type": null,
+    "required": false,
+    "description": "For `html` views: ID of an HTML file your bot uploaded, attached as the view instead of `content`. Subject to the same 1,000,000 byte cap as `content`, and can't be combined with `csp`. Your app owns the file: to change the view, upload a new file and call again with the same `view_key`. Ignored for other view types.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "blocks",
+    "type": null,
+    "required": false,
+    "description": "Block Kit blocks to render in the view tab. Required when `type` is `block_kit`; ignored otherwise.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "canvas_id",
+    "type": null,
+    "required": false,
+    "description": "Encoded ID of the canvas to attach as the view. Required when `type` is `canvas`; ignored otherwise.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "list_id",
+    "type": null,
+    "required": false,
+    "description": "Encoded ID of the Slack List to attach as the view. Required when `type` is `list`; ignored otherwise. The list must be one the calling agent created or one already shared in the channel. If the list already has a tab in the channel, that tab is reused and keeps its access level.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "pr_url",
+    "type": "string",
+    "required": false,
+    "description": "For `pull_request` views: URL of the pull request to show, such as `https://github.com/borant/billing/pull/42`. Must be a pull request on `github.com`. Slack stores it in canonical form. Required when `type` is `pull_request`; ignored otherwise.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "access_level",
+    "type": "string",
+    "required": false,
+    "description": "For `canvas` views: access level granted to the channel for the canvas tab. Defaults to `write`. Use `comment` to grant channel members comment access (read and comment, no editing) so the agent remains the sole author of the canvas text.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "agent_content_hash",
+    "type": "string",
+    "required": false,
+    "description": "For `canvas` views: hash of the canvas-derived markdown the agent last wrote, recorded so the agent can later detect human edits to the canvas. Opaque to the server.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "base_branch",
+    "type": "string",
+    "required": false,
+    "description": "For `diff` views: base branch name for display purposes. With no `view_key`, it is the channel's base branch; with a `view_key`, it is stored on that diff only. If omitted, a keyed diff keeps its stored branch, or shows the channel's. An empty string clears a keyed diff's stored branch, so it shows the channel's.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "head_branch",
+    "type": "string",
+    "required": false,
+    "description": "For `diff` views: head branch name for display purposes. With no `view_key`, it is the channel's head branch; with a `view_key`, it is stored on that diff only. If omitted, a keyed diff keeps its stored branch, or shows the channel's. An empty string clears a keyed diff's stored branch, so it shows the channel's.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "name",
+    "type": "string",
+    "required": false,
+    "description": "Display label for the view tab. Preferred over the legacy `label` argument (`name` wins if both are supplied). For `html`, `block_kit`, and `pull_request` views, defaults to the last path segment of `view_key`, stripped of any `.html` or `.htm` extension; a keyed diff defaults to `Diff`. For `canvas` and `list` views there is no default: without a `name`, the tab shows the canvas or list's own title. Ignored for the Code tab diff (a `diff` with no `view_key`).",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "label",
+    "type": "string",
+    "required": false,
+    "description": "Deprecated alias for `name`. Display label for the view tab. Defaults to the last path segment of `view_key`, stripped of any `.html` or `.htm` extension; a keyed diff defaults to `Diff`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "csp",
+    "type": "object",
+    "required": false,
+    "description": "Content-Security-Policy domain declarations for the view. Domains are validated server-side (`https://` only, no private or internal hosts) and persisted.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "channel_id": "C9876543210",
+    "view_id": "Ct1234567890",
+    "file_id": "F1234567890",
+    "canvas_id": "F1234567890",
+    "content_version": 1,
+    "type": "canvas"
+   }
+  ]
+ },
+ {
   "name": "agents.sessions.rename",
   "summary": "Rename an agent session.",
   "http_method": "POST",
@@ -6314,7 +7644,7 @@
   "name": "agents.sessions.setStatus",
   "summary": "Set an agent session's lifecycle status, creating the session if needed.",
   "http_method": "POST",
-  "rate_limit": "t3",
+  "rate_limit": "t5",
   "scopes": {
    "bot": [
     "chat:write"
@@ -7183,7 +8513,7 @@
   "name": "apps.icon.set",
   "summary": "Sets the app icon",
   "http_method": "POST",
-  "rate_limit": "t1",
+  "rate_limit": "t2",
   "scopes": {
    "user": [
     "app_configurations:write"
@@ -7253,7 +8583,7 @@
   "name": "apps.manifest.create",
   "summary": "Create an app from an app manifest.",
   "http_method": "POST",
-  "rate_limit": "t1",
+  "rate_limit": "t2",
   "scopes": {},
   "deprecated": null,
   "args": [
@@ -7292,7 +8622,7 @@
   "name": "apps.manifest.delete",
   "summary": "Permanently deletes an app created through app manifests",
   "http_method": "POST",
-  "rate_limit": "t1",
+  "rate_limit": "t2",
   "scopes": {},
   "deprecated": null,
   "args": [
@@ -7400,7 +8730,7 @@
   "name": "apps.manifest.update",
   "summary": "Update an app from an app manifest",
   "http_method": "POST",
-  "rate_limit": "t1",
+  "rate_limit": "t2",
   "scopes": {},
   "deprecated": null,
   "args": [
@@ -7493,22 +8823,97 @@
   ]
  },
  {
+  "name": "apps.user.connection.bulkUpdate",
+  "summary": "Updates the connection status between an app and many users in one call.",
+  "http_method": null,
+  "rate_limit": "t2",
+  "scopes": {},
+  "deprecated": null,
+  "args": [
+   {
+    "name": "connected_user_ids",
+    "type": "array",
+    "required": false,
+    "description": "IDs of users connected to the app. One of `connected_user_ids` or `disconnected_user_ids` is required; combined they may not exceed 1000.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "disconnected_user_ids",
+    "type": "array",
+    "required": false,
+    "description": "IDs of users not connected to the app. One of `connected_user_ids` or `disconnected_user_ids` is required; combined they may not exceed 1000.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "changed_user_ids": [
+     "U01ABCDEF"
+    ],
+    "failures": [
+     {
+      "user_id": "U09ZZZZZZ",
+      "error": "user_not_found"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "apps.user.connection.requestAuth",
+  "summary": "Opens or updates a standardized authentication modal for the calling app.",
+  "http_method": null,
+  "rate_limit": "t2",
+  "scopes": {},
+  "deprecated": null,
+  "args": [
+   {
+    "name": "primary_provider",
+    "type": "object",
+    "required": true,
+    "description": "The connection to render. Its `icon_url` defaults to the app's own avatar when omitted.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "trigger_id",
+    "type": "string",
+    "required": false,
+    "description": "The `trigger_id` from the `user_connection` event. Opens a new modal. When `primary_provider` has an `auth_url`, Slack may open it for the user immediately instead.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "user_id",
+    "type": "string",
+    "required": false,
+    "description": "The user whose auth modal to update. Required when `trigger_id` is omitted, and ignored when it is present.",
+    "example": "U12345678",
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
   "name": "apps.user.connection.update",
   "summary": "Updates the connection status between a user and an app.",
   "http_method": "POST",
   "rate_limit": "t2",
-  "scopes": {
-   "user": [
-    "users:write"
-   ]
-  },
+  "scopes": {},
   "deprecated": null,
   "args": [
    {
     "name": "user_id",
     "type": "string",
     "required": true,
-    "description": "The ID of the user for the status update.",
+    "description": "The ID of the user whose connection status is being updated.",
     "example": "U12345678",
     "default": null
    },
@@ -7716,6 +9121,25 @@
     "results": {
      "messages": [
       {
+       "author_user_id": "U0123456",
+       "team_id": "T0123456",
+       "channel_id": "C0123456",
+       "message_ts": "123456.7890",
+       "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...",
+       "is_author_bot": false,
+       "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789"
+      }
+     ]
+    },
+    "response_metadata": {
+     "next_cursor": "Q1VSUkVOVF9QQUdFOjI="
+    }
+   },
+   {
+    "ok": true,
+    "results": {
+     "messages": [
+      {
        "author_name": "Jennifer Hynes",
        "author_user_id": "U0123456",
        "team_id": "T0123456",
@@ -7746,7 +9170,7 @@
         "before": [
          {
           "text": "What are we discussing in today's sync?",
-          "user_id:": "U098765",
+          "user_id": "U098765",
           "ts": "123456.7777",
           "blocks": [
            {
@@ -7770,7 +9194,7 @@
         "after": [
          {
           "text": "Woohoo! Exciting news!",
-          "user_id:": "U555930",
+          "user_id": "U555930",
           "ts": "123456.9999",
           "blocks": [
            {
@@ -7819,7 +9243,9 @@
        "name": "project-gizmo",
        "topic": "Launch date: Q4 2025",
        "purpose": "Discuss project-related topics on the new Gizmo app update",
-       "permalink": "https://slack.com/archives/C123456"
+       "permalink": "https://slack.com/archives/C123456",
+       "is_archived": false,
+       "channel_type": "public_channel"
       }
      ]
     },
@@ -8190,7 +9616,7 @@
     "name": "type",
     "type": "string",
     "required": true,
-    "description": "Type of the bookmark i.e link.",
+    "description": "Type of the bookmark: `link`, or `local_folder` to create a folder.",
     "example": null,
     "default": null
    },
@@ -8238,7 +9664,7 @@
     "name": "parent_id",
     "type": "string",
     "required": false,
-    "description": "Id of this bookmark's parent",
+    "description": "ID of the folder to add this link to. Must be a `local_folder` bookmark.",
     "example": null,
     "default": null
    }
@@ -8248,20 +9674,22 @@
     "ok": true,
     "bookmark": {
      "id": "Bk033XFJ9BTJ",
+     "parent_id": null,
      "channel_id": "C1RQ000",
-     "title": "bookmark-1",
-     "link": "https://google.com",
-     "emoji": ":clap:",
-     "icon_url": "https://www.google.com/favicon.ico",
-     "type": "link",
+     "title": "Runbooks",
+     "link": "",
+     "emoji": null,
+     "icon_url": null,
+     "type": "local_folder",
      "entity_id": null,
+     "rank": "g",
      "date_created": 1644956055,
      "date_updated": 0,
-     "rank": "g",
      "last_updated_by_user_id": "U0334B6G6G5",
      "last_updated_by_team_id": "T018DF03GHY",
-     "shortcut_id": null,
-     "app_id": null
+     "shortcut_id": "",
+     "app_id": "",
+     "app_action_id": ""
     }
    }
   ]
@@ -8367,6 +9795,14 @@
     "description": "Channel to list bookmarks in. Required for public channels.",
     "example": null,
     "default": null
+   },
+   {
+    "name": "include_folders",
+    "type": "boolean",
+    "required": false,
+    "description": "Set to `true` to include folders in the results.",
+    "example": null,
+    "default": null
    }
   ],
   "responses": [
@@ -8374,21 +9810,42 @@
     "ok": true,
     "bookmarks": [
      {
-      "id": "Bk123ABC4DEF",
+      "id": "Bk123ABC4DEG",
+      "parent_id": "Bk123ABC4DEF",
       "channel_id": "C1RQ000",
-      "title": "bookmark-1",
-      "link": "https://google.com",
-      "emoji": ":clap:",
-      "icon_url": "https://www.google.com/favicon.ico",
+      "title": "Incident runbook",
+      "link": "https://example.com/runbooks/incidents",
+      "emoji": null,
+      "icon_url": "https://example.com/favicon.ico",
       "type": "link",
       "entity_id": null,
-      "date_created": 1644956055,
+      "rank": "U",
+      "date_created": 1644956624,
       "date_updated": 0,
-      "rank": "g",
       "last_updated_by_user_id": "U0123A1B1C1",
       "last_updated_by_team_id": "T012AB34CDE",
-      "shortcut_id": null,
-      "app_id": null
+      "shortcut_id": "",
+      "app_id": "",
+      "app_action_id": ""
+     },
+     {
+      "id": "Bk123ABC4DEF",
+      "parent_id": null,
+      "channel_id": "C1RQ000",
+      "title": "Runbooks",
+      "link": "",
+      "emoji": null,
+      "icon_url": null,
+      "type": "local_folder",
+      "entity_id": null,
+      "rank": "U",
+      "date_created": 1644956055,
+      "date_updated": 0,
+      "last_updated_by_user_id": "U0123A1B1C1",
+      "last_updated_by_team_id": "T012AB34CDE",
+      "shortcut_id": "",
+      "app_id": "",
+      "app_action_id": ""
      }
     ]
    }
@@ -9087,7 +10544,7 @@
     "type": "string",
     "required": false,
     "description": "Format in which to return the canvas content. Defaults to markdown.",
-    "example": null,
+    "example": "markdown",
     "default": "markdown"
    }
   ],
@@ -9173,7 +10630,7 @@
     "name": "chunks",
     "type": "array",
     "required": false,
-    "description": "Array of streaming chunks.",
+    "description": "Array of streaming chunks that can contain either markdown text or task updates",
     "example": null,
     "default": null
    },
@@ -9542,7 +10999,7 @@
    },
    {
     "name": "blocks",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "A JSON-based array of structured blocks, presented as a URL-encoded string.",
     "example": "[{\"type\": \"section\", \"text\": {\"type\": \"plain_text\", \"text\": \"Hello world\"}}]",
@@ -9558,7 +11015,7 @@
    },
    {
     "name": "icon_emoji",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "Emoji to use as the icon for this message. Overrides `icon_url`.",
     "example": ":chart_with_upwards_trend:",
@@ -9566,7 +11023,7 @@
    },
    {
     "name": "icon_url",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "URL to an image to use as the icon for this message.",
     "example": "http://lorempixel.com/48/48",
@@ -9590,7 +11047,7 @@
    },
    {
     "name": "metadata",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "JSON object with event\\_type and event\\_payload fields, presented as a URL-encoded string. You can also provide Work Object entity metadata using this parameter. Metadata you post to Slack is accessible to any app or user who is a member of that workspace.",
     "example": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
@@ -9606,7 +11063,7 @@
    },
    {
     "name": "parse",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "Change how messages are treated. See [below](#formatting).",
     "example": "full",
@@ -9622,7 +11079,7 @@
    },
    {
     "name": "text",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "How this field works and whether it is required depends on other fields you use in your API call. [See below](#text_usage) for more detail.",
     "example": "Hello world",
@@ -9630,7 +11087,7 @@
    },
    {
     "name": "thread_ts",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "Provide another message's `ts` value to make this message a reply. Avoid using a reply's `ts` value; use its parent instead.",
     "example": null,
@@ -9654,7 +11111,7 @@
    },
    {
     "name": "username",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "Set your bot's user name.",
     "example": "My Bot",
@@ -9813,7 +11270,7 @@
    },
    {
     "name": "metadata",
-    "type": null,
+    "type": "string",
     "required": false,
     "description": "JSON object with event\\_type and event\\_payload fields, presented as a URL-encoded string. Metadata you post to Slack is accessible to any app or user who is a member of that workspace.",
     "example": "{\"event_type\": \"task_created\", \"event_payload\": { \"id\": \"11223\", \"title\": \"Redesign Homepage\"}}",
@@ -13725,7 +15182,7 @@
      "public_url_shared": false,
      "display_as_bot": false,
      "username": "",
-     "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0",
+     "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0",
      "media_display_type": "unknown",
      "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test",
      "comments_count": 0,
@@ -13736,7 +15193,7 @@
      "ims": [],
      "has_more_shares": false,
      "external_id": "1234",
-     "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0",
+     "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0",
      "has_rich_preview": false,
      "file_access": "visible"
     }
@@ -13779,7 +15236,7 @@
    {
     "ok": true,
     "file": {
-     "id": "F08EAQ813FW",
+     "id": "F0123ABC456",
      "created": 1740062388,
      "timestamp": 1740062388,
      "name": "Test",
@@ -13798,9 +15255,9 @@
      "public_url_shared": false,
      "display_as_bot": false,
      "username": "",
-     "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0",
+     "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0",
      "media_display_type": "unknown",
-     "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test",
+     "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F0123ABC456/test",
      "comments_count": 0,
      "is_starred": false,
      "shares": {},
@@ -13809,7 +15266,7 @@
      "ims": [],
      "has_more_shares": false,
      "external_id": "1234",
-     "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0",
+     "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0",
      "has_rich_preview": false,
      "file_access": "visible"
     }
@@ -14101,7 +15558,7 @@
    {
     "ok": true,
     "file": {
-     "id": "F08EAQ813FW",
+     "id": "F0123ABC456",
      "created": 1740066121,
      "timestamp": 1740066121,
      "name": "Test",
@@ -14120,9 +15577,9 @@
      "public_url_shared": false,
      "display_as_bot": false,
      "username": "",
-     "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0",
+     "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0",
      "media_display_type": "unknown",
-     "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test",
+     "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F0123ABC456/test",
      "comments_count": 0,
      "is_starred": false,
      "shares": {
@@ -14161,7 +15618,7 @@
      "ims": [],
      "has_more_shares": false,
      "external_id": "1234",
-     "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0",
+     "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0",
      "has_rich_preview": false,
      "file_access": "visible"
     }
@@ -15289,15 +16746,16 @@
    {
     "ok": true,
     "access_token": "xoxp-EXAMPLE...",
-    "token_type": "user",
-    "id_token": "eyJhbGciOiJSUzI1Ni...",
-    "authed_user": {
-     "id": "U12345",
-     "scope": "openid,email,profile"
-    },
+    "token_type": "Bearer",
+    "scope": "users:read",
+    "user_id": "U12345",
+    "app_id": "A12345",
     "team": {
-     "id": "T012345"
-    }
+     "id": "T012345",
+     "name": "Example Workspace"
+    },
+    "enterprise": null,
+    "is_enterprise_install": false
    }
   ]
  },
@@ -15439,7 +16897,7 @@
     "name": "channel",
     "type": "string",
     "required": true,
-    "description": "Channel to pin the messsage to. You must also include a `timestamp` when pinning messages.",
+    "description": "Channel to pin the message to. You must also include a `timestamp` when pinning messages.",
     "example": null,
     "default": null
    },
@@ -16814,6 +18272,18 @@
   "responses": [
    {
     "ok": true
+   },
+   {
+    "ok": true,
+    "failed_to_update_channel_ids": [
+     "C12345678"
+    ]
+   },
+   {
+    "ok": true,
+    "failed_to_update_user_ids": [
+     "U12345678"
+    ]
    }
   ]
  },
@@ -17832,6 +19302,14 @@
     "description": "Must match the `include_attachments` passed to `slackLists.download.start`. The returned `download_url` carries this through so the served export matches what was generated. Only applies when `format` is `json`.",
     "example": null,
     "default": null
+   },
+   {
+    "name": "include_archived",
+    "type": "boolean",
+    "required": false,
+    "description": "Must match the `include_archived` passed to `slackLists.download.start`. The returned `download_url` carries this through so the served export includes archived items when they were requested.",
+    "example": null,
+    "default": null
    }
   ],
   "responses": [
@@ -18064,6 +19542,298 @@
      "updated_by": "W0AB1CDE2",
      "fields": [],
      "updated_timestamp": "1758744346"
+    }
+   },
+   {
+    "ok": true,
+    "item": {
+     "id": "Rec11111111",
+     "list_id": "F1234ABCD",
+     "date_created": 1704067200,
+     "created_by": "U1234567",
+     "updated_by": "U1234567",
+     "updated_timestamp": "1704067200",
+     "parent_record_id": "Rec12345678",
+     "fields": [
+      {
+       "key": "priority",
+       "column_id": "Col10000000",
+       "value": "OptHIGH123",
+       "select": [
+        "OptHIGH123"
+       ]
+      },
+      {
+       "key": "completed",
+       "column_id": "Col10000001",
+       "value": false,
+       "checkbox": false
+      },
+      {
+       "key": "created_time",
+       "column_id": "Col10000002",
+       "value": 1704067200,
+       "timestamp": [
+        1704067200
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "ok": true,
+    "item": {
+     "id": "Rec87654321",
+     "list_id": "F1234ABCD",
+     "date_created": 1704067200,
+     "created_by": "U1234567",
+     "updated_by": "U1234567",
+     "updated_timestamp": "1704067200",
+     "fields": [
+      {
+       "key": "assignee1",
+       "column_id": "Col01",
+       "value": "U1234567",
+       "user": [
+        "U1234567"
+       ]
+      },
+      {
+       "key": "due_date",
+       "column_id": "Col02",
+       "value": "2024-12-31",
+       "date": [
+        "2024-12-31"
+       ]
+      },
+      {
+       "key": "phone_number",
+       "column_id": "Col03",
+       "value": "+1-555-123-4567",
+       "phone": [
+        "+1-555-123-4567"
+       ]
+      },
+      {
+       "key": "attachment1",
+       "column_id": "Col04",
+       "value": "F1234567890",
+       "attachment": [
+        "F1234567890"
+       ]
+      },
+      {
+       "key": "description",
+       "column_id": "Col05",
+       "value": "[{\"type\":\"rich_text\",\"block_id\":\"def456\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Project description\"}]}]}]",
+       "text": "Project description",
+       "rich_text": [
+        {
+         "type": "rich_text",
+         "block_id": "def456",
+         "elements": [
+          {
+           "type": "rich_text_section",
+           "elements": [
+            {
+             "type": "text",
+             "text": "Project description"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "key": "rating",
+       "column_id": "Col06",
+       "value": 4,
+       "rating": [
+        4
+       ]
+      },
+      {
+       "key": "assignee2",
+       "column_id": "Col07",
+       "value": "U2345678",
+       "user": [
+        "U2345678"
+       ]
+      },
+      {
+       "key": "attachment2",
+       "column_id": "Col08",
+       "value": "F2345678901",
+       "attachment": [
+        "F2345678901"
+       ]
+      },
+      {
+       "key": "notes",
+       "column_id": "Col09",
+       "value": "[{\"type\":\"rich_text\",\"block_id\":\"ghi789\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Additional notes\"}]}]}]",
+       "text": "Additional notes",
+       "rich_text": [
+        {
+         "type": "rich_text",
+         "block_id": "ghi789",
+         "elements": [
+          {
+           "type": "rich_text_section",
+           "elements": [
+            {
+             "type": "text",
+             "text": "Additional notes"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "key": "reviewer",
+       "column_id": "Col10",
+       "value": "U3456789",
+       "user": [
+        "U3456789"
+       ]
+      },
+      {
+       "key": "reference_link",
+       "column_id": "Col11",
+       "value": "{\"originalUrl\":\"https:\\/\\/example.com\",\"attachment\":{\"https:\\/\\/example.com\":{\"fallback\":\"Example Website\",\"from_url\":\"https:\\/\\/example.com\\/\",\"service_name\":\"example.com\",\"service_icon\":\"https:\\/\\/example.com\\/favicon.ico\",\"title\":\"Example Website\",\"title_link\":\"https:\\/\\/example.com\\/\",\"text\":\"This is an example website for demonstration purposes.\",\"id\":1,\"original_url\":\"https:\\/\\/example.com\"}},\"displayAsUrl\":false,\"displayName\":\"Example Website\"}",
+       "link": [
+        {
+         "originalUrl": "https://example.com",
+         "attachment": {
+          "https://example.com": {
+           "fallback": "Example Website",
+           "from_url": "https://example.com/",
+           "service_name": "example.com",
+           "service_icon": "https://example.com/favicon.ico",
+           "title": "Example Website",
+           "title_link": "https://example.com/",
+           "text": "This is an example website for demonstration purposes.",
+           "id": 1,
+           "original_url": "https://example.com"
+          }
+         },
+         "displayAsUrl": false,
+         "displayName": "Example Website"
+        }
+       ]
+      },
+      {
+       "key": "contact_email",
+       "column_id": "Col12",
+       "value": "contact@example.com",
+       "email": [
+        "contact@example.com"
+       ]
+      },
+      {
+       "key": "related_message",
+       "column_id": "Col13",
+       "value": "https://yourteam.slack.com/archives/C1234567890/p1234567890123456",
+       "message": [
+        {
+         "value": "https://yourteam.slack.com/archives/C1234567890/p1234567890123456",
+         "channel_id": "C1234567890",
+         "ts": "1234567890.123456"
+        }
+       ]
+      },
+      {
+       "key": "completed",
+       "column_id": "Col14",
+       "value": true,
+       "checkbox": true
+      },
+      {
+       "key": "budget",
+       "column_id": "Col15",
+       "value": 5000,
+       "number": [
+        5000
+       ]
+      },
+      {
+       "key": "priority",
+       "column_id": "Col16",
+       "value": "OptHIGH123",
+       "select": [
+        "OptHIGH123"
+       ]
+      },
+      {
+       "key": "approved",
+       "column_id": "Col17",
+       "value": false,
+       "checkbox": false
+      },
+      {
+       "key": "created_time",
+       "column_id": "Col18",
+       "value": 1704067200,
+       "timestamp": [
+        1704067200
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "ok": true,
+    "item": {
+     "id": "Rec99999999",
+     "list_id": "F1234ABCD",
+     "date_created": 1704067200,
+     "created_by": "U1234567",
+     "updated_by": "U1234567",
+     "updated_timestamp": "1704067200",
+     "fields": [
+      {
+       "key": "title",
+       "column_id": "Col10000000",
+       "value": "[{\"type\":\"rich_text\",\"block_id\":\"xyz789\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Copy of original task\"}]}]}]",
+       "text": "Copy of original task",
+       "rich_text": [
+        {
+         "type": "rich_text",
+         "block_id": "xyz789",
+         "elements": [
+          {
+           "type": "rich_text_section",
+           "elements": [
+            {
+             "type": "text",
+             "text": "Copy of original task"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "key": "assignee",
+       "column_id": "Col10000001",
+       "value": "U1234567",
+       "user": [
+        "U1234567"
+       ]
+      },
+      {
+       "key": "priority",
+       "column_id": "Col10000002",
+       "value": "Opt456",
+       "select": [
+        "Opt456"
+       ]
+      }
+     ]
     }
    }
   ]
@@ -19355,9 +21125,9 @@
     "name": "limit",
     "type": "integer",
     "required": false,
-    "description": "The maximum number of records to return.",
+    "description": "The maximum number of records to return, up to the list row limit of 5000.",
     "example": "100",
-    "default": null
+    "default": "5000"
    },
    {
     "name": "cursor",
@@ -19381,6 +21151,14 @@
     "required": false,
     "description": "Set to `true` to also return the parent `list` object, including its title, column schema, and total row count. Defaults to `false` to keep the response small.",
     "example": "true",
+    "default": null
+   },
+   {
+    "name": "view_id",
+    "type": "string",
+    "required": false,
+    "description": "ID of a view on the list, from `list_metadata.views`. Returns only the items that view shows, in its order: its filters, sorts and completed-items setting apply, and subtasks are left out, as they are from a view's count. Page with `cursor` as usual; a cursor from one view does not work for another or without `view_id`. Can't be combined with `archived`. Pages are positions in the view when each is read, so items that change between pages can be skipped or repeated.",
+    "example": "View0123ABCD",
     "default": null
    }
   ],
@@ -19859,6 +21637,909 @@
   ]
  },
  {
+  "name": "slackbot.skillSets.create",
+  "summary": "Creates an empty, private Slackbot skill set and attempts to add it to the caller's library.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "display_name",
+    "type": "string",
+    "required": true,
+    "description": "Human-readable label, 1 to 255 characters. Not unique.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "description",
+    "type": "string",
+    "required": false,
+    "description": "What the skill set is for. Max 2,000 characters.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill_set": {
+     "id": "F0123ABC456",
+     "display_name": "Sales toolkit",
+     "description": "Skills for preparing customer calls and following up on deals.",
+     "access": "owner",
+     "is_in_library": true,
+     "skill_count": 0,
+     "creator_id": "U0123ABCD",
+     "date_created": 1790000000,
+     "date_updated": 1790000000,
+     "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABC456"
+    }
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.delete",
+  "summary": "Deletes a Slackbot skill set. The skills in it, and their library entries, are kept.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_set_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill set to delete.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.info",
+  "summary": "Returns one Slackbot skill set and the skills in it, in display order.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:read"
+   ],
+   "user": [
+    "skills:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_set_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill set to fetch.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill_set": {
+     "id": "F0789IJKL",
+     "display_name": "Sales toolkit",
+     "description": "Skills for preparing customer calls and following up on deals.",
+     "access": "write",
+     "is_in_library": true,
+     "skill_count": 2,
+     "creator_id": "U0123ABCD",
+     "date_created": 1790000000,
+     "date_updated": 1790100000,
+     "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"
+    },
+    "items": [
+     {
+      "skill_id": "F0123ABCD",
+      "skill": {
+       "id": "F0123ABCD",
+       "type": "canvas",
+       "display_name": "Call prep",
+       "name": null,
+       "description": "Summarizes recent conversations with a customer before a call.",
+       "category": "sales",
+       "example_prompt": "Use {skill} to prep for my call with Acme",
+       "instructions": null,
+       "visibility": "anyone_can_view",
+       "is_official": true,
+       "access": "read",
+       "mcp_servers": [],
+       "usage_count": 920,
+       "library_count": 140,
+       "creator_id": "U0123ABCD",
+       "date_created": 1790000000,
+       "date_updated": 1790100000,
+       "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"
+      }
+     },
+     {
+      "skill_id": "F0456EFGH",
+      "skill": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.items.add",
+  "summary": "Adds skills to a Slackbot skill set.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_set_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill set to add the skills to.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "skill_ids",
+    "type": "array",
+    "required": true,
+    "description": "1 to 20 canvas skill IDs. Each distinct ID is processed once, in the order it first appears. Successful items are not rolled back if other items fail.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.items.remove",
+  "summary": "Removes skills from a Slackbot skill set.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_set_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill set to remove the skills from.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "skill_ids",
+    "type": "array",
+    "required": true,
+    "description": "1 to 20 skill IDs. Each distinct ID is processed once. Successful items are not rolled back if other items fail.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.library.add",
+  "summary": "Adds a Slackbot skill set to the caller's library.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_set_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill set to add to the caller's library.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.library.remove",
+  "summary": "Removes a Slackbot skill set from the caller's library.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_set_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill set to remove from the caller's library.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.list",
+  "summary": "Lists Slackbot skill sets from the caller's point of view. The skills in each set are not included.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:read"
+   ],
+   "user": [
+    "skills:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "filter",
+    "type": "string",
+    "required": false,
+    "description": "`library`: skill sets in the caller's library. `owned`: skill sets the caller created. `editable`: skill sets the caller can edit. `accessible`: skill sets the caller can view.",
+    "example": null,
+    "default": "library"
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Must be used with the same `filter`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "The maximum number of skill sets to return. Fewer may be returned even when more remain.",
+    "example": null,
+    "default": "100"
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill_sets": [
+     {
+      "id": "F0789IJKL",
+      "display_name": "Sales toolkit",
+      "description": "Skills for preparing customer calls and following up on deals.",
+      "access": "write",
+      "is_in_library": true,
+      "skill_count": 2,
+      "creator_id": "U0123ABCD",
+      "date_created": 1790000000,
+      "date_updated": 1790100000,
+      "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"
+     }
+    ],
+    "response_metadata": {
+     "next_cursor": "dGVhbTpDMDYxRkE1UEI="
+    }
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skillSets.update",
+  "summary": "Changes a Slackbot skill set's display name or description.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_set_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill set to change.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "display_name",
+    "type": "string",
+    "required": false,
+    "description": "Human-readable label, 1 to 255 characters. Not unique.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "description",
+    "type": "string",
+    "required": false,
+    "description": "What the skill set is for. Max 2,000 characters. Send an empty string to clear.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill_set": {
+     "id": "F0789IJKL",
+     "display_name": "Sales toolkit",
+     "description": "Skills for preparing customer calls, writing proposals, and following up on deals.",
+     "access": "write",
+     "is_in_library": true,
+     "skill_count": 2,
+     "creator_id": "U0123ABCD",
+     "date_created": 1790000000,
+     "date_updated": 1790100000,
+     "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"
+    }
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skills.create",
+  "summary": "Creates a skill from markdown instructions, or turns an existing canvas the caller owns into a skill.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "display_name",
+    "type": "string",
+    "required": true,
+    "description": "Human-readable label. Max 255 characters; not unique.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "instructions",
+    "type": "string",
+    "required": false,
+    "description": "Markdown body of the skill. Send exactly one of `instructions` or `canvas_id`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "canvas_id",
+    "type": null,
+    "required": false,
+    "description": "Canvas the caller owns to turn into a skill. Send exactly one of `instructions` or `canvas_id`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "description",
+    "type": "string",
+    "required": false,
+    "description": "When Slackbot should use the skill. Max 400 characters.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "category",
+    "type": "string",
+    "required": false,
+    "description": "One of the skill categories.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "example_prompt",
+    "type": "string",
+    "required": false,
+    "description": "Max 200 characters. May contain `{skill}`, which becomes the skill mention.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "mcp_servers",
+    "type": "array",
+    "required": false,
+    "description": "Apps the skill needs, capped at the caller's MCP server limit. Declaring an app doesn't grant access to it.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "custom_category_id",
+    "type": "string",
+    "required": false,
+    "description": "An existing custom category ID from the caller's organization. Requires custom categories to be enabled for the caller. Cannot be combined with `category`.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill": {
+     "id": "F0123ABCD",
+     "type": "canvas",
+     "display_name": "Daily priorities",
+     "name": null,
+     "description": "Reviews information from Slack and your calendar to suggest priorities for the day.",
+     "category": "productivity",
+     "example_prompt": "Run {skill} for today",
+     "instructions": null,
+     "visibility": "invite_only",
+     "is_official": false,
+     "access": "owner",
+     "mcp_servers": [
+      {
+       "service_type": "app",
+       "app_id": "A0123ABCD",
+       "server_id": "Amcp0456EFGH",
+       "display_name": "Google Calendar",
+       "is_available": true
+      }
+     ],
+     "usage_count": 1840,
+     "library_count": 312,
+     "creator_id": "U0123ABCD",
+     "date_created": 1790000000,
+     "date_updated": 1790100000,
+     "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"
+    }
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skills.delete",
+  "summary": "Deletes a Slackbot skill and its canvas, and removes it from every library, skill set, and the org catalog.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill to delete.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skills.info",
+  "summary": "Returns one Slackbot skill, including its instructions.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:read"
+   ],
+   "user": [
+    "skills:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill to fetch: a canvas file ID or a `builtin:` reference.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill": {
+     "id": "F0123ABCD",
+     "type": "canvas",
+     "display_name": "Daily priorities",
+     "name": null,
+     "description": "Reviews information from Slack and your calendar to suggest priorities for the day.",
+     "category": "productivity",
+     "example_prompt": "Run {skill} for today",
+     "instructions": "# Purpose\nSuggest the three most important things to work on today.",
+     "visibility": "anyone_can_view",
+     "is_official": true,
+     "access": "write",
+     "mcp_servers": [
+      {
+       "service_type": "app",
+       "app_id": "A0123ABCD",
+       "server_id": "Amcp0456EFGH",
+       "display_name": "Google Calendar",
+       "is_available": true
+      }
+     ],
+     "usage_count": 1840,
+     "library_count": 312,
+     "creator_id": "U0123ABCD",
+     "date_created": 1790000000,
+     "date_updated": 1790100000,
+     "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"
+    }
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skills.library.add",
+  "summary": "Turns a skill on in the caller's Slackbot library.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill to turn on for the caller.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "app_id",
+    "type": "string",
+    "required": false,
+    "description": "Encoded ID of an agent app. Turns the skill on for that agent only, leaving the caller's own library unchanged. A token issued to an app can only pass that app's own ID. Seamless user tokens can't pass `app_id`.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skills.library.remove",
+  "summary": "Turns a skill off in the caller's Slackbot library.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill to turn off for the caller.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "app_id",
+    "type": "string",
+    "required": false,
+    "description": "Encoded ID of an agent app. Turns the skill off for that agent only, leaving the caller's own library unchanged. A token issued to an app can only pass that app's own ID. Seamless user tokens can't pass `app_id`.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skills.list",
+  "summary": "Lists Slackbot skills from the caller's point of view. Instructions are not included.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:read"
+   ],
+   "user": [
+    "skills:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "filter",
+    "type": "string",
+    "required": false,
+    "description": "`library`: skills enabled for the caller, including auto-enabled skills and skills from skill sets. `owned`: skills the caller created. `catalog`: the organization's official skills.",
+    "example": null,
+    "default": "library"
+   },
+   {
+    "name": "category",
+    "type": "string",
+    "required": false,
+    "description": "Only return skills in this built-in category. Cannot be combined with `custom_category_id`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. Must be used with the same `filter` and `category`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "The maximum number of skills to return. Fewer may be returned even when more remain.",
+    "example": null,
+    "default": "100"
+   },
+   {
+    "name": "custom_category_id",
+    "type": "string",
+    "required": false,
+    "description": "Only return skills in this custom category from the caller's organization. Requires custom categories to be enabled for the caller. Cannot be combined with `category`.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "app_id",
+    "type": "string",
+    "required": false,
+    "description": "Encoded ID of an agent app. Returns only the skills the caller turned on for that agent, instead of the caller's own library. `filter` must be `library` (the default). A token issued to an app can only pass that app's own ID. Seamless user tokens can't pass `app_id`.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skills": [
+     {
+      "id": "F0123ABCD",
+      "type": "canvas",
+      "display_name": "Daily priorities",
+      "name": null,
+      "description": "Reviews information from Slack and your calendar to suggest priorities for the day.",
+      "category": "productivity",
+      "example_prompt": "Run {skill} for today",
+      "instructions": null,
+      "visibility": "anyone_can_view",
+      "is_official": true,
+      "access": "write",
+      "mcp_servers": [
+       {
+        "service_type": "app",
+        "app_id": "A0123ABCD",
+        "server_id": "Amcp0456EFGH",
+        "display_name": "Google Calendar",
+        "is_available": true
+       }
+      ],
+      "usage_count": 1840,
+      "library_count": 312,
+      "creator_id": "U0123ABCD",
+      "date_created": 1790000000,
+      "date_updated": 1790100000,
+      "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"
+     }
+    ],
+    "response_metadata": {
+     "next_cursor": "dGVhbTpDMDYxRkE1UEI="
+    }
+   }
+  ]
+ },
+ {
+  "name": "slackbot.skills.update",
+  "summary": "Changes a Slackbot skill's instructions or metadata.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "bot": [
+    "skills:write"
+   ],
+   "user": [
+    "skills:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "skill_id",
+    "type": "string",
+    "required": true,
+    "description": "Skill to change.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "display_name",
+    "type": "string",
+    "required": false,
+    "description": "Human-readable label. Max 255 characters.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "instructions",
+    "type": "string",
+    "required": false,
+    "description": "Markdown that replaces the whole document.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "description",
+    "type": "string",
+    "required": false,
+    "description": "When Slackbot should use the skill. Max 400 characters. Send an empty string to clear.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "category",
+    "type": "string",
+    "required": false,
+    "description": "One of the skill categories. Send an empty string to clear.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "example_prompt",
+    "type": "string",
+    "required": false,
+    "description": "Max 200 characters. May contain `{skill}`. Send an empty string to clear.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "mcp_servers",
+    "type": "array",
+    "required": false,
+    "description": "Apps the skill needs. Replaces the whole list; send `[]` to clear.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "custom_category_id",
+    "type": "string",
+    "required": false,
+    "description": "An existing custom category ID from the caller's organization. Replaces the current category. Requires custom categories to be enabled for the caller. Cannot be combined with `category`; omit both fields to leave the category unchanged.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "skill": {
+     "id": "F0123ABCD",
+     "type": "canvas",
+     "display_name": "Daily priorities",
+     "name": null,
+     "description": "Reviews information from Slack and your calendar to suggest priorities for the day.",
+     "category": "productivity",
+     "example_prompt": "Run {skill} for today",
+     "instructions": null,
+     "visibility": "anyone_can_view",
+     "is_official": true,
+     "access": "write",
+     "mcp_servers": [
+      {
+       "service_type": "app",
+       "app_id": "A0123ABCD",
+       "server_id": "Amcp0456EFGH",
+       "display_name": "Google Calendar",
+       "is_available": true
+      }
+     ],
+     "usage_count": 1840,
+     "library_count": 312,
+     "creator_id": "U0123ABCD",
+     "date_created": 1790000000,
+     "date_updated": 1790100000,
+     "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"
+    }
+   }
+  ]
+ },
+ {
   "name": "stars.add",
   "summary": "Save an item for later. Formerly known as adding a star.",
   "http_method": "POST",
@@ -20318,7 +22999,7 @@
     "name": "slack_connect_pref_filter",
     "type": "array",
     "required": false,
-    "description": "Filters connected orgs by Slack Connect pref override(s). Value can be: `approved_orgs_only` `allow_sc_file_uploads` `profile_visibility` `away_team_sc_invite_permissions` `accept_sc_invites` `sc_mpdm_to_private` `require_sc_channel_for_sc_dm` `external_awareness_context_bar`",
+    "description": "Filters connected orgs by Slack Connect pref override(s). Value can be: `approved_orgs_only` `allow_sc_file_uploads` `profile_visibility` `away_team_sc_invite_permissions` `accept_sc_invites` `sc_mpdm_to_private` `external_awareness_context_bar`",
     "example": null,
     "default": null
    },
@@ -20420,6 +23101,14 @@
     "description": "Team to get info about; if omitted, will return information about the current team.",
     "example": null,
     "default": null
+   },
+   {
+    "name": "include_slackbot_availability",
+    "type": "boolean",
+    "required": false,
+    "description": "Include advisory Slackbot availability for the returned workspace or organization. Only applies to a single team in the caller's own workspace or organization; omitted for external teams. Does not guarantee individual eligibility, remaining usage, or access to a particular app.",
+    "example": null,
+    "default": "false"
    }
   ],
   "responses": [
@@ -20441,6 +23130,15 @@
      },
      "enterprise_id": "E1234A12AB",
      "enterprise_name": "Umbrella Corporation"
+    }
+   },
+   {
+    "ok": true,
+    "team": {
+     "id": "T123ABC456",
+     "name": "Example workspace",
+     "domain": "example",
+     "slackbot_availability": "available"
     }
    }
   ]
@@ -20681,6 +23379,221 @@
        "is_hidden": true
       }
      ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "todos.create",
+  "summary": "Creates a to-do for the calling user, either a free-text to-do or one sourced from a Slack message.",
+  "http_method": "POST",
+  "rate_limit": "t2",
+  "scopes": {
+   "user": [
+    "todos:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "title",
+    "type": "string",
+    "required": false,
+    "description": "Plain-text title for the to-do, between 1 and 500 characters. Required for a free-text to-do. Optional for a message-sourced to-do (`channel_id` + `message_ts`), whose title is the source message's preview text; a `title` passed with one is ignored.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "date_due",
+    "type": "integer",
+    "required": false,
+    "description": "When the to-do is due, as a Unix timestamp in seconds. Omit to create a to-do with no due date. Timestamps below 2 are reserved internally and are rejected, and so are timestamps above 4294967295 (a timestamp in milliseconds, usually).",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "channel_id",
+    "type": null,
+    "required": false,
+    "description": "Channel of the source message. Provide together with message\\_ts to create a message-sourced to-do; omit both for a free-text to-do.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "message_ts",
+    "type": "string",
+    "required": false,
+    "description": "Timestamp of the source message. Provide together with `channel_id`; passing only one of the two returns `invalid_arguments`.",
+    "example": "1752969600.000200",
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "todo": {
+     "id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyOTY5NjAwLjAwMDIwMDo",
+     "title": "Can we sync on the Q3 planning thread tomorrow?",
+     "status": "pending",
+     "date_created": 1753056000,
+     "date_due": 1753142400,
+     "source_type": "message",
+     "channel_id": "C0123456789",
+     "message_ts": "1752969600.000200",
+     "permalink": "https://example.slack.com/archives/C0123456789/p1752969600000200"
+    }
+   }
+  ]
+ },
+ {
+  "name": "todos.list",
+  "summary": "Returns the user's to-dos: saved messages and files, manually created to-dos, and Salesforce task to-dos.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "user": [
+    "todos:read"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "status",
+    "type": "string",
+    "required": false,
+    "description": "Filter to-dos by status. Defaults to pending.",
+    "example": null,
+    "default": "pending"
+   },
+   {
+    "name": "sort_by",
+    "type": "string",
+    "required": false,
+    "description": "Sort order for to-dos. One of `date_due`, `date_created`. Defaults to date\\_due.",
+    "example": null,
+    "default": "date_due"
+   },
+   {
+    "name": "sort_direction",
+    "type": "string",
+    "required": false,
+    "description": "Sort direction. `asc` or `desc`. Defaults to asc.",
+    "example": null,
+    "default": "asc"
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false,
+    "description": "Number of to-dos per page, between 1 and 50. Defaults to 20.",
+    "example": null,
+    "default": "20"
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "required": false,
+    "description": "Paginate through collections of data by setting the cursor parameter to a next\\_cursor attribute returned by a previous request.",
+    "example": "dXNlcjpVMDYxTkZUVDI=",
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "todos": [
+     {
+      "id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo",
+      "title": "Review the gizmo launch doc",
+      "status": "pending",
+      "date_created": 1752900000,
+      "date_due": 1753056000,
+      "source_type": "message",
+      "channel_id": "C0123456789",
+      "message_ts": "1752899999.000100",
+      "permalink": "https://example.slack.com/archives/C0123456789/p1752899999000100"
+     },
+     {
+      "id": "bWFudWFsOlRkMDlBQkNERUY",
+      "title": "Book travel for the offsite",
+      "status": "pending",
+      "date_created": 1752812400,
+      "source_type": "manual"
+     }
+    ],
+    "response_metadata": {
+     "next_cursor": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "todos.update",
+  "summary": "Updates one of the user's to-dos: mark it complete, reschedule it, snooze it, or retitle a manual to-do.",
+  "http_method": "POST",
+  "rate_limit": "t3",
+  "scopes": {
+   "user": [
+    "todos:write"
+   ]
+  },
+  "deprecated": null,
+  "args": [
+   {
+    "name": "todo_id",
+    "type": "string",
+    "required": true,
+    "description": "The to-do to update, as returned in the `id` field of an `todos.list` entry.",
+    "example": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo",
+    "default": null
+   },
+   {
+    "name": "status",
+    "type": "string",
+    "required": false,
+    "description": "New status for the to-do. `snoozed` also requires `date_snoozed_until`. `pending` un-completes a completed to-do and wakes a snoozed one. Omit to leave the status unchanged.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "required": false,
+    "description": "New plain-text title, up to 500 characters. Only a manual to-do (`source_type` of `manual`) carries a title of its own; a message- or file-sourced to-do takes its title from the source message or file, so passing `title` for one returns `title_not_editable`. Omit to leave the title unchanged.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "date_due",
+    "type": "integer",
+    "required": false,
+    "description": "New due date as a Unix timestamp in seconds. Pass `0` to clear the due date: the to-do stays a to-do and keeps appearing in `todos.list`, just without a `date_due` (stored as `date_due` equal to `date_created`). Omit to leave the due date unchanged.",
+    "example": null,
+    "default": null
+   },
+   {
+    "name": "date_snoozed_until",
+    "type": "integer",
+    "required": false,
+    "description": "Unix timestamp in seconds for when a snoozed to-do resurfaces. Required when `status` is `snoozed`. On its own, without a `status`, it re-snoozes an already snoozed to-do to a new time. Ignored when `status` is `pending` (which wakes the to-do) or `completed`.",
+    "example": null,
+    "default": null
+   }
+  ],
+  "responses": [
+   {
+    "ok": true,
+    "todo": {
+     "id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo",
+     "title": "Review the gizmo launch doc",
+     "status": "completed",
+     "date_created": 1752900000,
+     "date_due": 1753056000,
+     "date_completed": 1753060000,
+     "source_type": "message",
+     "channel_id": "C0123456789",
+     "message_ts": "1752899999.000100",
+     "permalink": "https://example.slack.com/archives/C0123456789/p1752899999000100"
     }
    }
   ]

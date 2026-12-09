@@ -8,7 +8,7 @@ English | [日本語](README.ja.md)
 [![MSRV 1.88](https://img.shields.io/badge/MSRV-1.88-blue.svg)](https://blog.rust-lang.org/)
 [![license: MIT](https://img.shields.io/crates/l/slack-web-api.svg)](LICENSE)
 
-Typed async Rust client for **every Slack Web API method** — all 330 of them, including `admin.*` — built on reqwest and rustls.
+Typed async Rust client for **every Slack Web API method** — all 372 of them, including `admin.*` — built on reqwest and rustls.
 
 - No OpenSSL: reqwest 0.13 + rustls, HTTP/2 and a shared connection pool
 - Request and response types for every method, plus typed Block Kit
@@ -108,16 +108,16 @@ Details for errors like `invalid_blocks` are in `response_metadata.messages`.
 
 ## Supported APIs
 
-Every method listed at <https://docs.slack.dev/reference/methods> (330 methods) except `files.upload`,
+Every method listed at <https://docs.slack.dev/reference/methods> (372 methods) except `files.upload`,
 which Slack retired; use `upload_files` instead. The per-method list with Rust function names is in the
 [`api` module docs](https://docs.rs/slack-web-api/latest/slack_web_api/api/) and in [`llms-full.txt`](llms-full.txt).
 
 <!-- methods:start -->
 | Category | Methods | Examples |
 |---|---:|---|
-| `agents.*` | 2 | `agents.sessions.rename`, `agents.sessions.setStatus` |
+| `agents.*` | 11 | `agents.conversations.archive`, `agents.conversations.create`, `agents.conversations.getCanvas`, ... |
 | `api.*` | 1 | `api.test` |
-| `apps.*` | 23 | `apps.activities.list`, `apps.auth.external.delete`, `apps.auth.external.get`, ... |
+| `apps.*` | 25 | `apps.activities.list`, `apps.auth.external.delete`, `apps.auth.external.get`, ... |
 | `assistant.*` | 5 | `assistant.search.context`, `assistant.search.info`, `assistant.threads.setStatus`, ... |
 | `auth.*` | 3 | `auth.revoke`, `auth.teams.list`, `auth.test` |
 | `blocks.*` | 1 | `blocks.validate` |
@@ -142,14 +142,16 @@ which Slack retired; use `upload_files` instead. The per-method list with Rust f
 | `rtm.*` | 2 | `rtm.connect`, `rtm.start` |
 | `search.*` | 3 | `search.all`, `search.files`, `search.messages` |
 | `slackLists.*` | 12 | `slackLists.access.delete`, `slackLists.access.set`, `slackLists.create`, ... |
+| `slackbot.*` | 16 | `slackbot.skillSets.create`, `slackbot.skillSets.delete`, `slackbot.skillSets.info`, ... |
 | `stars.*` | 3 | `stars.add`, `stars.list`, `stars.remove` |
 | `team.*` | 9 | `team.accessLogs`, `team.billableInfo`, `team.billing.info`, ... |
+| `todos.*` | 3 | `todos.create`, `todos.list`, `todos.update` |
 | `tooling.*` | 1 | `tooling.tokens.rotate` |
 | `usergroups.*` | 7 | `usergroups.create`, `usergroups.disable`, `usergroups.enable`, ... |
 | `users.*` | 13 | `users.conversations`, `users.deletePhoto`, `users.discoverableContacts.lookup`, ... |
 | `views.*` | 4 | `views.open`, `views.publish`, `views.push`, ... |
 | `workflows.*` | 8 | `workflows.featured.add`, `workflows.featured.list`, `workflows.featured.remove`, ... |
-| `admin.*` | 121 | `admin.analytics.getFile`, `admin.analytics.messages.activity`, `admin.analytics.messages.metadata`, ... |
+| `admin.*` | 133 | `admin.analytics.getFile`, `admin.analytics.members.activity`, `admin.analytics.members.metadata`, ... |
 <!-- methods:end -->
 
 Block Kit: every block, block element, rich text element and composition object, plus legacy attachments,

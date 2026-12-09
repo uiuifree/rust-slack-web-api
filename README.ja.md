@@ -8,7 +8,7 @@
 [![MSRV 1.88](https://img.shields.io/badge/MSRV-1.88-blue.svg)](https://blog.rust-lang.org/)
 [![license: MIT](https://img.shields.io/crates/l/slack-web-api.svg)](LICENSE)
 
-Slack Web API の全メソッド（330、`admin.*` を含む）を型付きで呼べる、非同期の Rust クライアント。
+Slack Web API の全メソッド（372、`admin.*` を含む）を型付きで呼べる、非同期の Rust クライアント。
 
 - 通信は reqwest + rustls（OpenSSL 不要）。HTTP/2 と接続プールを使い回す
 - 全メソッドの引数・応答の型と、Block Kit の型を持つ
@@ -108,16 +108,16 @@ let value = client.call_raw("chat.postMessage", &serde_json::json!({"channel": "
 
 ## 対応している API
 
-<https://docs.slack.dev/reference/methods> にあるメソッドのうち、Slack が停止した `files.upload` を除く 330 メソッド。
+<https://docs.slack.dev/reference/methods> にあるメソッドのうち、Slack が停止した `files.upload` を除く 372 メソッド。
 `files.upload` の代わりには `upload_files` を使う。メソッドごとの一覧（Rust の関数名つき）は
 [docs.rs の `api` モジュール](https://docs.rs/slack-web-api/latest/slack_web_api/api/)と [`llms-full.txt`](llms-full.txt) にある。
 
 <!-- methods:start -->
 | Category | Methods | Examples |
 |---|---:|---|
-| `agents.*` | 2 | `agents.sessions.rename`, `agents.sessions.setStatus` |
+| `agents.*` | 11 | `agents.conversations.archive`, `agents.conversations.create`, `agents.conversations.getCanvas`, ... |
 | `api.*` | 1 | `api.test` |
-| `apps.*` | 23 | `apps.activities.list`, `apps.auth.external.delete`, `apps.auth.external.get`, ... |
+| `apps.*` | 25 | `apps.activities.list`, `apps.auth.external.delete`, `apps.auth.external.get`, ... |
 | `assistant.*` | 5 | `assistant.search.context`, `assistant.search.info`, `assistant.threads.setStatus`, ... |
 | `auth.*` | 3 | `auth.revoke`, `auth.teams.list`, `auth.test` |
 | `blocks.*` | 1 | `blocks.validate` |
@@ -142,14 +142,16 @@ let value = client.call_raw("chat.postMessage", &serde_json::json!({"channel": "
 | `rtm.*` | 2 | `rtm.connect`, `rtm.start` |
 | `search.*` | 3 | `search.all`, `search.files`, `search.messages` |
 | `slackLists.*` | 12 | `slackLists.access.delete`, `slackLists.access.set`, `slackLists.create`, ... |
+| `slackbot.*` | 16 | `slackbot.skillSets.create`, `slackbot.skillSets.delete`, `slackbot.skillSets.info`, ... |
 | `stars.*` | 3 | `stars.add`, `stars.list`, `stars.remove` |
 | `team.*` | 9 | `team.accessLogs`, `team.billableInfo`, `team.billing.info`, ... |
+| `todos.*` | 3 | `todos.create`, `todos.list`, `todos.update` |
 | `tooling.*` | 1 | `tooling.tokens.rotate` |
 | `usergroups.*` | 7 | `usergroups.create`, `usergroups.disable`, `usergroups.enable`, ... |
 | `users.*` | 13 | `users.conversations`, `users.deletePhoto`, `users.discoverableContacts.lookup`, ... |
 | `views.*` | 4 | `views.open`, `views.publish`, `views.push`, ... |
 | `workflows.*` | 8 | `workflows.featured.add`, `workflows.featured.list`, `workflows.featured.remove`, ... |
-| `admin.*` | 121 | `admin.analytics.getFile`, `admin.analytics.messages.activity`, `admin.analytics.messages.metadata`, ... |
+| `admin.*` | 133 | `admin.analytics.getFile`, `admin.analytics.members.activity`, `admin.analytics.members.metadata`, ... |
 <!-- methods:end -->
 
 Block Kit: 全ブロック・ブロック要素・rich text 要素・構成オブジェクトと、legacy attachment・view（modal / home）・

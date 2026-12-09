@@ -730,19 +730,33 @@ pub struct OauthV2UserAccessResponse {
         deserialize_with = "crate::de::opt_string",
         skip_serializing_if = "Option::is_none"
     )]
-    pub id_token: Option<String>,
+    pub scope: Option<String>,
     #[serde(
         default,
-        deserialize_with = "crate::de::opt_object",
+        deserialize_with = "crate::de::opt_string",
         skip_serializing_if = "Option::is_none"
     )]
-    pub authed_user: Option<OauthV2UserAccessResponseAuthedUser>,
+    pub user_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub app_id: Option<String>,
     #[serde(
         default,
         deserialize_with = "crate::de::opt_object",
         skip_serializing_if = "Option::is_none"
     )]
     pub team: Option<OauthV2UserAccessResponseTeam>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enterprise: Option<serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_bool",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub is_enterprise_install: Option<bool>,
     #[serde(
         default,
         deserialize_with = "crate::de::opt_object",
@@ -758,22 +772,6 @@ pub struct OauthV2UserAccessResponse {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct OauthV2UserAccessResponseAuthedUser {
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_string",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub id: Option<String>,
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_string",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub scope: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct OauthV2UserAccessResponseTeam {
     #[serde(
         default,
@@ -781,6 +779,12 @@ pub struct OauthV2UserAccessResponseTeam {
         skip_serializing_if = "Option::is_none"
     )]
     pub id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub name: Option<String>,
 }
 
 impl SlackClient {

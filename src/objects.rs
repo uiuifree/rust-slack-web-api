@@ -1881,6 +1881,12 @@ pub struct Team {
         skip_serializing_if = "Option::is_none"
     )]
     pub enterprise_name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub slackbot_availability: Option<String>,
 }
 
 /// A bot.
@@ -1997,6 +2003,12 @@ pub struct Bookmark {
         deserialize_with = "crate::de::opt_string",
         skip_serializing_if = "Option::is_none"
     )]
+    pub parent_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub channel_id: Option<String>,
     #[serde(
         default,
@@ -2032,6 +2044,12 @@ pub struct Bookmark {
     pub entity_id: Option<serde_json::Value>,
     #[serde(
         default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub rank: Option<String>,
+    #[serde(
+        default,
         deserialize_with = "crate::de::opt_i64",
         skip_serializing_if = "Option::is_none"
     )]
@@ -2047,12 +2065,6 @@ pub struct Bookmark {
         deserialize_with = "crate::de::opt_string",
         skip_serializing_if = "Option::is_none"
     )]
-    pub rank: Option<String>,
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_string",
-        skip_serializing_if = "Option::is_none"
-    )]
     pub last_updated_by_user_id: Option<String>,
     #[serde(
         default,
@@ -2060,10 +2072,24 @@ pub struct Bookmark {
         skip_serializing_if = "Option::is_none"
     )]
     pub last_updated_by_team_id: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub shortcut_id: Option<serde_json::Value>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub app_id: Option<serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub shortcut_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub app_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub app_action_id: Option<String>,
 }
 
 /// A view as returned by Slack. To send a view, use [`crate::blocks::View`].
