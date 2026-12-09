@@ -20,6 +20,10 @@ updates:
       time: "06:00"
       timezone: Asia/Tokyo
     open-pull-requests-limit: 5
+    # rust-toolchain は @1.88 の名前を入れる Rust の版として使う（MSRV）。版の名前の参照が先の版まであり、
+    # 上げると存在しない Rust を入れようとして CI が落ちる（2026-12-09 の #4 で 1.120 に上がった）
+    ignore:
+      - dependency-name: dtolnay/rust-toolchain
     groups:
       actions:
         patterns: ["*"]
