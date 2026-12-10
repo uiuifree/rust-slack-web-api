@@ -21,7 +21,7 @@ It covers the Web API only. For Socket Mode or receiving Events API payloads, us
 
 ```toml
 [dependencies]
-slack-web-api = "0.2"
+slack-web-api = "0.3"
 ```
 
 ## Usage

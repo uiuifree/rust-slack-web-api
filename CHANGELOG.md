@@ -6,27 +6,30 @@
 
 ## [Unreleased]
 
-docs.slack.dev の 2026-12-09 時点のメソッド一覧（373 本）に合わせて `codegen/spec/methods.json` を作り直し、
-型を生成し直した。公開 API の形が一部変わる（下の Changed）。
+## [0.3.0] - 2026-12-10
 
-### Added
-
-- 増えた 42 メソッド: `todos.*`（3）、`agents.conversations.*`（9）、`slackbot.skills.*`・`slackbot.skillSets.*`（16）、
-  `admin.slackbot.skills.*`（4）、`admin.analytics.members.*`・`admin.analytics.slackbot.*`（4）、
-  `admin.users.access.pause`・`admin.users.access.resume`・`admin.users.deactivate`、`admin.conversations.kick`、
-  `apps.user.connection.bulkUpdate`・`apps.user.connection.requestAuth`
-- 既存メソッドの任意引数: `bookmarks.list` の `include_folders`、`slackLists.download.get` の `include_archived`、
-  `slackLists.items.list` の `view_id`、`team.info` の `include_slackbot_availability`
-- ドキュメントの応答例に増えた項目（`Bookmark` の `parent_id`・`app_action_id`、`Team` の `slackbot_availability` など）
+Regenerated every method's types from the Slack method list on docs.slack.dev as of 2026-12-09 (373 methods).
+42 methods are new, and three types change shape because their documented response examples changed.
 
 ### Changed
 
-- **`oauth.v2.user.access` の応答の形が変わった。** ドキュメントの応答例から `authed_user`・`id_token` が消え、
-  `user_id`・`scope`・`app_id`・`enterprise`・`is_enterprise_install` が直下に来たので、
-  `OauthV2UserAccessResponse` をそれに合わせた（`OauthV2UserAccessResponseAuthedUser` は無くなった）
-- `Bookmark` の `shortcut_id`・`app_id` を `Option<serde_json::Value>` から `Option<String>` にした（応答例に値が載ったため）
-- `SlackListsAccessDeleteResponse` が応答例のない型（`extra` に全部入れる）から、
-  `failed_to_update_channel_ids`・`failed_to_update_user_ids` を持つ型になった
+- **Breaking:** `OauthV2UserAccessResponse` (`oauth.v2.user.access`) no longer has `authed_user` or `id_token`;
+  `user_id`, `scope`, `app_id`, `enterprise` and `is_enterprise_install` are now top-level fields, and
+  `OauthV2UserAccessResponseAuthedUser` is removed. Read the user ID and scopes from `user_id` and `scope`
+  instead of `authed_user.id` and `authed_user.scope`.
+- **Breaking:** `Bookmark::shortcut_id` and `Bookmark::app_id` are now `Option<String>` instead of `Option<serde_json::Value>`.
+- **Breaking:** `SlackListsAccessDeleteResponse` no longer has `extra` (the map that held every response field);
+  it now has `failed_to_update_channel_ids` and `failed_to_update_user_ids`.
+
+### Added
+
+- 42 methods: `todos.*` (3), `agents.conversations.*` (9), `slackbot.skills.*` and `slackbot.skillSets.*` (16),
+  `admin.slackbot.skills.*` (4), `admin.analytics.members.*` and `admin.analytics.slackbot.*` (4),
+  `admin.users.access.pause`, `admin.users.access.resume`, `admin.users.deactivate`, `admin.conversations.kick`,
+  `apps.user.connection.bulkUpdate` and `apps.user.connection.requestAuth`.
+- Optional arguments on existing methods: `include_folders` on `bookmarks.list`, `include_archived` on
+  `slackLists.download.get`, `view_id` on `slackLists.items.list`, and `include_slackbot_availability` on `team.info`.
+- Response fields such as `Bookmark::parent_id`, `Bookmark::app_action_id` and `Team::slackbot_availability`.
 
 ## [0.2.1] - 2026-10-02
 
