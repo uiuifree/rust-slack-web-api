@@ -271,12 +271,6 @@ pub struct AssistantSearchContextResponseResultsMessages {
         deserialize_with = "crate::de::opt_string",
         skip_serializing_if = "Option::is_none"
     )]
-    pub author_name: Option<String>,
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_string",
-        skip_serializing_if = "Option::is_none"
-    )]
     pub author_user_id: Option<String>,
     #[serde(
         default,
@@ -290,12 +284,6 @@ pub struct AssistantSearchContextResponseResultsMessages {
         skip_serializing_if = "Option::is_none"
     )]
     pub channel_id: Option<String>,
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_string",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub channel_name: Option<String>,
     #[serde(
         default,
         deserialize_with = "crate::de::opt_string",
@@ -320,6 +308,18 @@ pub struct AssistantSearchContextResponseResultsMessages {
         skip_serializing_if = "Option::is_none"
     )]
     pub permalink: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub author_name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub channel_name: Option<String>,
     #[serde(
         default,
         deserialize_with = "crate::de::vec",
@@ -359,7 +359,6 @@ pub struct AssistantSearchContextResponseResultsMessagesContextMessagesBefore {
     )]
     pub text: Option<String>,
     #[serde(
-        rename = "user_id:",
         default,
         deserialize_with = "crate::de::opt_string",
         skip_serializing_if = "Option::is_none"
@@ -388,7 +387,6 @@ pub struct AssistantSearchContextResponseResultsMessagesContextMessagesAfter {
     )]
     pub text: Option<String>,
     #[serde(
-        rename = "user_id:",
         default,
         deserialize_with = "crate::de::opt_string",
         skip_serializing_if = "Option::is_none"
@@ -534,6 +532,18 @@ pub struct AssistantSearchContextResponseResultsChannels {
         skip_serializing_if = "Option::is_none"
     )]
     pub permalink: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_bool",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub is_archived: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub channel_type: Option<String>,
 }
 
 /// Arguments for the Slack Web API method [`assistant.search.info`](https://docs.slack.dev/reference/methods/assistant.search.info): Returns search capabilities on a given team.

@@ -8,8 +8,12 @@
 ## admin.analytics
 
 - `admin.analytics.getFile` -> `client.admin_analytics_get_file(&AdminAnalyticsGetFileRequest::new(r#type))` -> `bytes::Bytes`: Retrieve analytics data for a given date, presented as a compressed JSON file
+- `admin.analytics.members.activity` -> `client.admin_analytics_members_activity(&AdminAnalyticsMembersActivityRequest::new())` -> `AdminAnalyticsMembersActivityResponse`: Retrieves activity metrics for each member of an organization or workspace for one day.
+- `admin.analytics.members.metadata` -> `client.admin_analytics_members_metadata(&AdminAnalyticsMembersMetadataRequest::new())` -> `AdminAnalyticsMembersMetadataResponse`: Retrieves profile metadata for each member of an organization or workspace.
 - `admin.analytics.messages.activity` -> `client.admin_analytics_messages_activity(&AdminAnalyticsMessagesActivityRequest::new(channel))` -> `AdminAnalyticsMessagesActivityResponse`: Retrieves activity metrics for messages from a given channel.
 - `admin.analytics.messages.metadata` -> `client.admin_analytics_messages_metadata(&AdminAnalyticsMessagesMetadataRequest::new(channel))` -> `AdminAnalyticsMessagesMetadataResponse`: Retrieves metadata for a list of messages from a given channel.
+- `admin.analytics.slackbot.skills` -> `client.admin_analytics_slackbot_skills(&AdminAnalyticsSlackbotSkillsRequest::new())` -> `AdminAnalyticsSlackbotSkillsResponse`: Retrieve per-user Slackbot skill usage for an Enterprise organization on a single date.
+- `admin.analytics.slackbot.tools` -> `client.admin_analytics_slackbot_tools(&AdminAnalyticsSlackbotToolsRequest::new())` -> `AdminAnalyticsSlackbotToolsResponse`: Retrieve per-user Slackbot tool usage for an Enterprise organization on a single date.
 
 ## admin.apps
 
@@ -69,6 +73,7 @@
 - `admin.conversations.getCustomRetention` -> `client.admin_conversations_get_custom_retention(&AdminConversationsGetCustomRetentionRequest::new(channel_id))` -> `AdminConversationsGetCustomRetentionResponse`: This API endpoint can be used by any admin to get a conversation's retention policy.
 - `admin.conversations.getTeams` -> `client.admin_conversations_get_teams(&AdminConversationsGetTeamsRequest::new(channel_id))` -> `AdminConversationsGetTeamsResponse`: Get all the workspaces a given public or private channel is connected to within this Enterprise org.
 - `admin.conversations.invite` -> `client.admin_conversations_invite(&AdminConversationsInviteRequest::new(user_ids, channel_id))` -> `AdminConversationsInviteResponse`: Invite a user to a public or private channel.
+- `admin.conversations.kick` -> `client.admin_conversations_kick(&AdminConversationsKickRequest::new(channel_id, user_ids))` -> `AdminConversationsKickResponse`: Remove multiple users from a conversation. Admin version of conversations.kick with support for bulk user removal.
 - `admin.conversations.linkObjects` -> `client.admin_conversations_link_objects(&AdminConversationsLinkObjectsRequest::new(channel, record_id, salesforce_org_id))` -> `AdminConversationsLinkObjectsResponse`: Link a Salesforce record to a channel
 - `admin.conversations.lookup` -> `client.admin_conversations_lookup(&AdminConversationsLookupRequest::new(team_ids, last_message_activity_before))` -> `AdminConversationsLookupResponse`: Returns channels on the given team using the filters.
 - `admin.conversations.removeCustomRetention` -> `client.admin_conversations_remove_custom_retention(&AdminConversationsRemoveCustomRetentionRequest::new(channel_id))` -> `AdminConversationsRemoveCustomRetentionResponse`: This API endpoint can be used by any admin to remove a conversation's retention policy.
@@ -111,6 +116,13 @@
 - `admin.roles.listAssignments` -> `client.admin_roles_list_assignments(&AdminRolesListAssignmentsRequest::new())` -> `AdminRolesListAssignmentsResponse`: Lists assignments for all roles across entities. Options to scope results by any combination of roles or entities
 - `admin.roles.removeAssignments` -> `client.admin_roles_remove_assignments(&AdminRolesRemoveAssignmentsRequest::new(role_id, entity_ids, user_ids))` -> `AdminRolesRemoveAssignmentsResponse`: Removes a set of users from a role for the given scopes and entities
 
+## admin.slackbot
+
+- `admin.slackbot.skills.list` -> `client.admin_slackbot_skills_list(&AdminSlackbotSkillsListRequest::new())` -> `AdminSlackbotSkillsListResponse`: Lists metadata for Slackbot skills owned by an organization.
+- `admin.slackbot.skills.publish` -> `client.admin_slackbot_skills_publish(&AdminSlackbotSkillsPublishRequest::new(skill_ids))` -> `AdminSlackbotSkillsPublishResponse`: Publishes Slackbot skills to an organization's catalog.
+- `admin.slackbot.skills.setAutoEnabled` -> `client.admin_slackbot_skills_set_auto_enabled(&AdminSlackbotSkillsSetAutoEnabledRequest::new(skill_id, permission_type))` -> `AdminSlackbotSkillsSetAutoEnabledResponse`: Sets who a Slackbot skill is automatically turned on for.
+- `admin.slackbot.skills.unpublish` -> `client.admin_slackbot_skills_unpublish(&AdminSlackbotSkillsUnpublishRequest::new(skill_ids))` -> `AdminSlackbotSkillsUnpublishResponse`: Removes Slackbot skills from the org catalog, preserving access, libraries, and deployments.
+
 ## admin.teams
 
 - `admin.teams.admins.list` -> `client.admin_teams_admins_list(&AdminTeamsAdminsListRequest::new(team_id))` -> `AdminTeamsAdminsListResponse`: List all of the admins on a given workspace.
@@ -140,7 +152,10 @@
 
 ## admin.users
 
+- `admin.users.access.pause` -> `client.admin_users_access_pause(&AdminUsersAccessPauseRequest::new(user_ids))` -> `AdminUsersAccessPauseResponse`: Pause access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.
+- `admin.users.access.resume` -> `client.admin_users_access_resume(&AdminUsersAccessResumeRequest::new(user_ids))` -> `AdminUsersAccessResumeResponse`: Resume access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.
 - `admin.users.assign` -> `client.admin_users_assign(&AdminUsersAssignRequest::new(team_id, user_id))` -> `AdminUsersAssignResponse`: Add an Enterprise user to a workspace.
+- `admin.users.deactivate` -> `client.admin_users_deactivate(&AdminUsersDeactivateRequest::new(user_id))` -> `AdminUsersDeactivateResponse`: Deactivate a user from an enterprise organization and all its workspaces.
 - `admin.users.getExpiration` -> `client.admin_users_get_expiration(&AdminUsersGetExpirationRequest::new(user_id))` -> `AdminUsersGetExpirationResponse`: Fetches the expiration timestamp for a guest.
 - `admin.users.invite` -> `client.admin_users_invite(&AdminUsersInviteRequest::new(team_id, email, channel_ids))` -> `AdminUsersInviteResponse`: Invite a user to a workspace.
 - `admin.users.list` -> `client.admin_users_list(&AdminUsersListRequest::new())` -> `AdminUsersListResponse`: List users on a workspace
@@ -170,6 +185,15 @@
 
 ## agents
 
+- `agents.conversations.archive` -> `client.agents_conversations_archive(&AgentsConversationsArchiveRequest::new(channel_id))` -> `AgentsConversationsArchiveResponse`: Archives a code channel, optionally recording a summary message on the channel.
+- `agents.conversations.create` -> `client.agents_conversations_create(&AgentsConversationsCreateRequest::new(name))` -> `AgentsConversationsCreateResponse`: Creates a dedicated code channel for an agent session.
+- `agents.conversations.getCanvas` -> `client.agents_conversations_get_canvas(&AgentsConversationsGetCanvasRequest::new(channel, canvas_id))` -> `AgentsConversationsGetCanvasResponse`: Fetches a canvas attached to an agent session channel in a single round-trip.
+- `agents.conversations.listViews` -> `client.agents_conversations_list_views(&AgentsConversationsListViewsRequest::new(channel_id))` -> `AgentsConversationsListViewsResponse`: Lists the views currently attached to a code channel.
+- `agents.conversations.removeView` -> `client.agents_conversations_remove_view(&AgentsConversationsRemoveViewRequest::new(channel_id))` -> `AgentsConversationsRemoveViewResponse`: Removes a view from a code channel.
+- `agents.conversations.setCanvasContent` -> `client.agents_conversations_set_canvas_content(&AgentsConversationsSetCanvasContentRequest::new(channel, canvas_id, content))` -> `AgentsConversationsSetCanvasContentResponse`: Replaces the full markdown content of a canvas attached to a code channel, preserving the comment threads on the sections your agent didn't change.
+- `agents.conversations.setCommands` -> `client.agents_conversations_set_commands(&AgentsConversationsSetCommandsRequest::new(channel_id, commands))` -> `AgentsConversationsSetCommandsResponse`: Registers the set of slash commands your agent offers in a code channel.
+- `agents.conversations.setProperties` -> `client.agents_conversations_set_properties(&AgentsConversationsSetPropertiesRequest::new(channel_id))` -> `AgentsConversationsSetPropertiesResponse`: Sets properties on a code channel: context bar items and external resource details.
+- `agents.conversations.setView` -> `client.agents_conversations_set_view(&AgentsConversationsSetViewRequest::new(channel_id))` -> `AgentsConversationsSetViewResponse`: Creates or updates a view in a code channel. Views can render HTML, diffs, Block Kit, canvases, Slack Lists, or GitHub pull requests as tabs alongside the conversation.
 - `agents.sessions.rename` -> `client.agents_sessions_rename(&AgentsSessionsRenameRequest::new(title))` -> `AgentsSessionsRenameResponse`: Rename an agent session.
 - `agents.sessions.setStatus` -> `client.agents_sessions_set_status(&AgentsSessionsSetStatusRequest::new(status))` -> `AgentsSessionsSetStatusResponse`: Set an agent session's lifecycle status, creating the session if needed.
 
@@ -201,6 +225,8 @@
 - `apps.manifest.update` -> `client.apps_manifest_update(&AppsManifestUpdateRequest::new(manifest, app_id))` -> `AppsManifestUpdateResponse`: Update an app from an app manifest
 - `apps.manifest.validate` -> `client.apps_manifest_validate(&AppsManifestValidateRequest::new(manifest))` -> `AppsManifestValidateResponse`: Validate an app manifest
 - `apps.uninstall` -> `client.apps_uninstall(&AppsUninstallRequest::new(client_id, client_secret))` -> `AppsUninstallResponse`: Uninstalls your app from a workspace.
+- `apps.user.connection.bulkUpdate` -> `client.apps_user_connection_bulk_update(&AppsUserConnectionBulkUpdateRequest::new())` -> `AppsUserConnectionBulkUpdateResponse`: Updates the connection status between an app and many users in one call.
+- `apps.user.connection.requestAuth` -> `client.apps_user_connection_request_auth(&AppsUserConnectionRequestAuthRequest::new(primary_provider))` -> `AppsUserConnectionRequestAuthResponse`: Opens or updates a standardized authentication modal for the calling app.
 - `apps.user.connection.update` -> `client.apps_user_connection_update(&AppsUserConnectionUpdateRequest::new(user_id, status))` -> `AppsUserConnectionUpdateResponse`: Updates the connection status between a user and an app.
 
 ## assistant
@@ -413,6 +439,25 @@
 - `slackLists.items.update` -> `client.slack_lists_items_update(&SlackListsItemsUpdateRequest::new(list_id, cells))` -> `SlackListsItemsUpdateResponse`: Updates cells in a List.
 - `slackLists.update` -> `client.slack_lists_update(&SlackListsUpdateRequest::new(id))` -> `SlackListsUpdateResponse`: Update a List.
 
+## slackbot
+
+- `slackbot.skillSets.create` -> `client.slackbot_skill_sets_create(&SlackbotSkillSetsCreateRequest::new(display_name))` -> `SlackbotSkillSetsCreateResponse`: Creates an empty, private Slackbot skill set and attempts to add it to the caller's library.
+- `slackbot.skillSets.delete` -> `client.slackbot_skill_sets_delete(&SlackbotSkillSetsDeleteRequest::new(skill_set_id))` -> `SlackbotSkillSetsDeleteResponse`: Deletes a Slackbot skill set. The skills in it, and their library entries, are kept.
+- `slackbot.skillSets.info` -> `client.slackbot_skill_sets_info(&SlackbotSkillSetsInfoRequest::new(skill_set_id))` -> `SlackbotSkillSetsInfoResponse`: Returns one Slackbot skill set and the skills in it, in display order.
+- `slackbot.skillSets.items.add` -> `client.slackbot_skill_sets_items_add(&SlackbotSkillSetsItemsAddRequest::new(skill_set_id, skill_ids))` -> `SlackbotSkillSetsItemsAddResponse`: Adds skills to a Slackbot skill set.
+- `slackbot.skillSets.items.remove` -> `client.slackbot_skill_sets_items_remove(&SlackbotSkillSetsItemsRemoveRequest::new(skill_set_id, skill_ids))` -> `SlackbotSkillSetsItemsRemoveResponse`: Removes skills from a Slackbot skill set.
+- `slackbot.skillSets.library.add` -> `client.slackbot_skill_sets_library_add(&SlackbotSkillSetsLibraryAddRequest::new(skill_set_id))` -> `SlackbotSkillSetsLibraryAddResponse`: Adds a Slackbot skill set to the caller's library.
+- `slackbot.skillSets.library.remove` -> `client.slackbot_skill_sets_library_remove(&SlackbotSkillSetsLibraryRemoveRequest::new(skill_set_id))` -> `SlackbotSkillSetsLibraryRemoveResponse`: Removes a Slackbot skill set from the caller's library.
+- `slackbot.skillSets.list` -> `client.slackbot_skill_sets_list(&SlackbotSkillSetsListRequest::new())` -> `SlackbotSkillSetsListResponse`: Lists Slackbot skill sets from the caller's point of view. The skills in each set are not included.
+- `slackbot.skillSets.update` -> `client.slackbot_skill_sets_update(&SlackbotSkillSetsUpdateRequest::new(skill_set_id))` -> `SlackbotSkillSetsUpdateResponse`: Changes a Slackbot skill set's display name or description.
+- `slackbot.skills.create` -> `client.slackbot_skills_create(&SlackbotSkillsCreateRequest::new(display_name))` -> `SlackbotSkillsCreateResponse`: Creates a skill from markdown instructions, or turns an existing canvas the caller owns into a skill.
+- `slackbot.skills.delete` -> `client.slackbot_skills_delete(&SlackbotSkillsDeleteRequest::new(skill_id))` -> `SlackbotSkillsDeleteResponse`: Deletes a Slackbot skill and its canvas, and removes it from every library, skill set, and the org catalog.
+- `slackbot.skills.info` -> `client.slackbot_skills_info(&SlackbotSkillsInfoRequest::new(skill_id))` -> `SlackbotSkillsInfoResponse`: Returns one Slackbot skill, including its instructions.
+- `slackbot.skills.library.add` -> `client.slackbot_skills_library_add(&SlackbotSkillsLibraryAddRequest::new(skill_id))` -> `SlackbotSkillsLibraryAddResponse`: Turns a skill on in the caller's Slackbot library.
+- `slackbot.skills.library.remove` -> `client.slackbot_skills_library_remove(&SlackbotSkillsLibraryRemoveRequest::new(skill_id))` -> `SlackbotSkillsLibraryRemoveResponse`: Turns a skill off in the caller's Slackbot library.
+- `slackbot.skills.list` -> `client.slackbot_skills_list(&SlackbotSkillsListRequest::new())` -> `SlackbotSkillsListResponse`: Lists Slackbot skills from the caller's point of view. Instructions are not included.
+- `slackbot.skills.update` -> `client.slackbot_skills_update(&SlackbotSkillsUpdateRequest::new(skill_id))` -> `SlackbotSkillsUpdateResponse`: Changes a Slackbot skill's instructions or metadata.
+
 ## stars
 
 - `stars.add` -> `client.stars_add(&StarsAddRequest::new())` -> `StarsAddResponse`: Save an item for later. Formerly known as adding a star.
@@ -430,6 +475,12 @@
 - `team.integrationLogs` -> `client.team_integration_logs(&TeamIntegrationLogsRequest::new())` -> `TeamIntegrationLogsResponse`: Gets the integration logs for the current team.
 - `team.preferences.list` -> `client.team_preferences_list(&TeamPreferencesListRequest::new())` -> `TeamPreferencesListResponse`: Retrieve a list of a workspace's team preferences.
 - `team.profile.get` -> `client.team_profile_get(&TeamProfileGetRequest::new())` -> `TeamProfileGetResponse`: Retrieve a team's profile.
+
+## todos
+
+- `todos.create` -> `client.todos_create(&TodosCreateRequest::new())` -> `TodosCreateResponse`: Creates a to-do for the calling user, either a free-text to-do or one sourced from a Slack message.
+- `todos.list` -> `client.todos_list(&TodosListRequest::new())` -> `TodosListResponse`: Returns the user's to-dos: saved messages and files, manually created to-dos, and Salesforce task to-dos.
+- `todos.update` -> `client.todos_update(&TodosUpdateRequest::new(todo_id))` -> `TodosUpdateResponse`: Updates one of the user's to-dos: mark it complete, reschedule it, snooze it, or retitle a manual to-do.
 
 ## tooling
 

@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 pub struct BookmarksAddRequest {
     /// Title for the bookmark.
     pub title: String,
-    /// Type of the bookmark i.e link.
+    /// Type of the bookmark: `link`, or `local_folder` to create a folder.
     pub r#type: String,
     /// Channel to add bookmark in. Required for public channels.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -34,7 +34,7 @@ pub struct BookmarksAddRequest {
     /// The level that we are setting the file's permission to (read or write)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub access_level: Option<String>,
-    /// Id of this bookmark's parent
+    /// ID of the folder to add this link to. Must be a `local_folder` bookmark.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_id: Option<String>,
 }
@@ -213,15 +213,26 @@ pub struct BookmarksListRequest {
     /// Channel to list bookmarks in. Required for public channels.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub channel_id: Option<String>,
+    /// Set to `true` to include folders in the results.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_folders: Option<bool>,
 }
 
 impl BookmarksListRequest {
     pub fn new() -> Self {
-        Self { channel_id: None }
+        Self {
+            channel_id: None,
+            include_folders: None,
+        }
     }
 
     pub fn channel_id(mut self, channel_id: impl Into<String>) -> Self {
         self.channel_id = Some(channel_id.into());
+        self
+    }
+
+    pub fn include_folders(mut self, include_folders: bool) -> Self {
+        self.include_folders = Some(include_folders);
         self
     }
 }

@@ -426,7 +426,7 @@ pub struct TeamExternalTeamsListRequest {
     /// Direction to sort in asc or desc
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sort_direction: Option<String>,
-    /// Filters connected orgs by Slack Connect pref override(s). Value can be: `approved_orgs_only` `allow_sc_file_uploads` `profile_visibility` `away_team_sc_invite_permissions` `accept_sc_invites` `sc_mpdm_to_private` `require_sc_channel_for_sc_dm` `external_awareness_context_bar`
+    /// Filters connected orgs by Slack Connect pref override(s). Value can be: `approved_orgs_only` `allow_sc_file_uploads` `profile_visibility` `away_team_sc_invite_permissions` `accept_sc_invites` `sc_mpdm_to_private` `external_awareness_context_bar`
     #[serde(
         skip_serializing_if = "Option::is_none",
         serialize_with = "crate::form::as_json"
@@ -723,6 +723,9 @@ pub struct TeamInfoRequest {
     /// Team to get info about; if omitted, will return information about the current team.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub team: Option<String>,
+    /// Include advisory Slackbot availability for the returned workspace or organization. Only applies to a single team in the caller's own workspace or organization; omitted for external teams. Does not guarantee individual eligibility, remaining usage, or access to a particular app.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_slackbot_availability: Option<bool>,
 }
 
 impl TeamInfoRequest {
@@ -730,6 +733,7 @@ impl TeamInfoRequest {
         Self {
             domain: None,
             team: None,
+            include_slackbot_availability: None,
         }
     }
 
@@ -740,6 +744,11 @@ impl TeamInfoRequest {
 
     pub fn team(mut self, team: impl Into<String>) -> Self {
         self.team = Some(team.into());
+        self
+    }
+
+    pub fn include_slackbot_availability(mut self, include_slackbot_availability: bool) -> Self {
+        self.include_slackbot_availability = Some(include_slackbot_availability);
         self
     }
 }

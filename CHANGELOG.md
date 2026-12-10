@@ -6,6 +6,28 @@
 
 ## [Unreleased]
 
+docs.slack.dev の 2026-12-09 時点のメソッド一覧（373 本）に合わせて `codegen/spec/methods.json` を作り直し、
+型を生成し直した。公開 API の形が一部変わる（下の Changed）。
+
+### Added
+
+- 増えた 42 メソッド: `todos.*`（3）、`agents.conversations.*`（9）、`slackbot.skills.*`・`slackbot.skillSets.*`（16）、
+  `admin.slackbot.skills.*`（4）、`admin.analytics.members.*`・`admin.analytics.slackbot.*`（4）、
+  `admin.users.access.pause`・`admin.users.access.resume`・`admin.users.deactivate`、`admin.conversations.kick`、
+  `apps.user.connection.bulkUpdate`・`apps.user.connection.requestAuth`
+- 既存メソッドの任意引数: `bookmarks.list` の `include_folders`、`slackLists.download.get` の `include_archived`、
+  `slackLists.items.list` の `view_id`、`team.info` の `include_slackbot_availability`
+- ドキュメントの応答例に増えた項目（`Bookmark` の `parent_id`・`app_action_id`、`Team` の `slackbot_availability` など）
+
+### Changed
+
+- **`oauth.v2.user.access` の応答の形が変わった。** ドキュメントの応答例から `authed_user`・`id_token` が消え、
+  `user_id`・`scope`・`app_id`・`enterprise`・`is_enterprise_install` が直下に来たので、
+  `OauthV2UserAccessResponse` をそれに合わせた（`OauthV2UserAccessResponseAuthedUser` は無くなった）
+- `Bookmark` の `shortcut_id`・`app_id` を `Option<serde_json::Value>` から `Option<String>` にした（応答例に値が載ったため）
+- `SlackListsAccessDeleteResponse` が応答例のない型（`extra` に全部入れる）から、
+  `failed_to_update_channel_ids`・`failed_to_update_user_ids` を持つ型になった
+
 ## [0.2.1] - 2026-10-02
 
 既定の挙動を2つ変えた（公開 API の形は変わらない）。0.2.0 から `cargo update` で上がるので、

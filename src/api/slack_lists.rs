@@ -60,9 +60,18 @@ impl SlackApiMethod for SlackListsAccessDeleteRequest {
 #[doc(alias = "slackLists.access.delete")]
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct SlackListsAccessDeleteResponse {
-    /// Fields returned by Slack. This method has no documented response example.
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub failed_to_update_channel_ids: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub failed_to_update_user_ids: Vec<String>,
     #[serde(
         default,
         deserialize_with = "crate::de::opt_object",
@@ -452,6 +461,9 @@ pub struct SlackListsDownloadGetRequest {
     /// Must match the `include_attachments` passed to `slackLists.download.start`. The returned `download_url` carries this through so the served export matches what was generated. Only applies when `format` is `json`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include_attachments: Option<bool>,
+    /// Must match the `include_archived` passed to `slackLists.download.start`. The returned `download_url` carries this through so the served export includes archived items when they were requested.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_archived: Option<bool>,
 }
 
 impl SlackListsDownloadGetRequest {
@@ -462,6 +474,7 @@ impl SlackListsDownloadGetRequest {
             format: None,
             include_threads: None,
             include_attachments: None,
+            include_archived: None,
         }
     }
 
@@ -477,6 +490,11 @@ impl SlackListsDownloadGetRequest {
 
     pub fn include_attachments(mut self, include_attachments: bool) -> Self {
         self.include_attachments = Some(include_attachments);
+        self
+    }
+
+    pub fn include_archived(mut self, include_archived: bool) -> Self {
+        self.include_archived = Some(include_archived);
         self
     }
 }
@@ -721,6 +739,12 @@ pub struct SlackListsItemsCreateResponseItem {
         skip_serializing_if = "Option::is_none"
     )]
     pub updated_timestamp: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub parent_record_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -779,6 +803,54 @@ pub struct SlackListsItemsCreateResponseItemFields {
         skip_serializing_if = "Vec::is_empty"
     )]
     pub user: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_bool",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub checkbox: Option<bool>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub phone: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub attachment: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub rating: Vec<i64>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub link: Vec<SlackListsItemsCreateResponseItemFieldsLink>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub email: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub message: Vec<SlackListsItemsCreateResponseItemFieldsMessage>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub number: Vec<i64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -833,6 +905,122 @@ pub struct SlackListsItemsCreateResponseItemFieldsRichTextElementsElements {
         skip_serializing_if = "Option::is_none"
     )]
     pub r#type: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct SlackListsItemsCreateResponseItemFieldsLink {
+    #[serde(
+        rename = "originalUrl",
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub original_url: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_object",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub attachment: Option<
+        std::collections::HashMap<
+            String,
+            SlackListsItemsCreateResponseItemFieldsLinkAttachmentValue,
+        >,
+    >,
+    #[serde(
+        rename = "displayAsUrl",
+        default,
+        deserialize_with = "crate::de::opt_bool",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub display_as_url: Option<bool>,
+    #[serde(
+        rename = "displayName",
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub display_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct SlackListsItemsCreateResponseItemFieldsLinkAttachmentValue {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fallback: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub from_url: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub service_name: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub service_icon: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub title: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub title_link: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub text: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_i64",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub id: Option<i64>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub original_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct SlackListsItemsCreateResponseItemFieldsMessage {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub value: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub channel_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub ts: Option<String>,
 }
 
 /// Arguments for the Slack Web API method [`slackLists.items.delete`](https://docs.slack.dev/reference/methods/slackLists.items.delete): Deletes an item from an existing List.
@@ -1686,7 +1874,7 @@ pub struct SlackListsItemsInfoResponseRecord {
 pub struct SlackListsItemsListRequest {
     /// ID of the List.
     pub list_id: String,
-    /// The maximum number of records to return.
+    /// The maximum number of records to return, up to the list row limit of 5000.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
     /// Next cursor for pagination.
@@ -1698,6 +1886,9 @@ pub struct SlackListsItemsListRequest {
     /// Set to `true` to also return the parent `list` object, including its title, column schema, and total row count. Defaults to `false` to keep the response small.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include_list: Option<bool>,
+    /// ID of a view on the list, from `list_metadata.views`. Returns only the items that view shows, in its order: its filters, sorts and completed-items setting apply, and subtasks are left out, as they are from a view's count. Page with `cursor` as usual; a cursor from one view does not work for another or without `view_id`. Can't be combined with `archived`. Pages are positions in the view when each is read, so items that change between pages can be skipped or repeated.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view_id: Option<String>,
 }
 
 impl SlackListsItemsListRequest {
@@ -1708,6 +1899,7 @@ impl SlackListsItemsListRequest {
             cursor: None,
             archived: None,
             include_list: None,
+            view_id: None,
         }
     }
 
@@ -1728,6 +1920,11 @@ impl SlackListsItemsListRequest {
 
     pub fn include_list(mut self, include_list: bool) -> Self {
         self.include_list = Some(include_list);
+        self
+    }
+
+    pub fn view_id(mut self, view_id: impl Into<String>) -> Self {
+        self.view_id = Some(view_id.into());
         self
     }
 }

@@ -1907,6 +1907,154 @@ pub struct AppsUninstallResponse {
     pub warning: Option<String>,
 }
 
+/// Arguments for the Slack Web API method [`apps.user.connection.bulkUpdate`](https://docs.slack.dev/reference/methods/apps.user.connection.bulkUpdate): Updates the connection status between an app and many users in one call.
+///
+/// Send it with [`SlackClient::apps_user_connection_bulk_update`].
+#[doc(alias = "apps.user.connection.bulkUpdate")]
+#[derive(Debug, Clone, PartialEq, Serialize, Default)]
+#[non_exhaustive]
+pub struct AppsUserConnectionBulkUpdateRequest {
+    /// IDs of users connected to the app. One of `connected_user_ids` or `disconnected_user_ids` is required; combined they may not exceed 1000.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub connected_user_ids: Option<Vec<String>>,
+    /// IDs of users not connected to the app. One of `connected_user_ids` or `disconnected_user_ids` is required; combined they may not exceed 1000.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disconnected_user_ids: Option<Vec<String>>,
+}
+
+impl AppsUserConnectionBulkUpdateRequest {
+    pub fn new() -> Self {
+        Self {
+            connected_user_ids: None,
+            disconnected_user_ids: None,
+        }
+    }
+
+    pub fn connected_user_ids(mut self, connected_user_ids: Vec<String>) -> Self {
+        self.connected_user_ids = Some(connected_user_ids);
+        self
+    }
+
+    pub fn disconnected_user_ids(mut self, disconnected_user_ids: Vec<String>) -> Self {
+        self.disconnected_user_ids = Some(disconnected_user_ids);
+        self
+    }
+}
+
+impl SlackApiMethod for AppsUserConnectionBulkUpdateRequest {
+    const METHOD: &'static str = "apps.user.connection.bulkUpdate";
+    type Response = AppsUserConnectionBulkUpdateResponse;
+}
+
+/// Successful response of the Slack Web API method [`apps.user.connection.bulkUpdate`](https://docs.slack.dev/reference/methods/apps.user.connection.bulkUpdate).
+#[doc(alias = "apps.user.connection.bulkUpdate")]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AppsUserConnectionBulkUpdateResponse {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub changed_user_ids: Vec<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub failures: Vec<AppsUserConnectionBulkUpdateResponseFailures>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_object",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub response_metadata: Option<ResponseMetadata>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub warning: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AppsUserConnectionBulkUpdateResponseFailures {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub user_id: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub error: Option<String>,
+}
+
+/// Arguments for the Slack Web API method [`apps.user.connection.requestAuth`](https://docs.slack.dev/reference/methods/apps.user.connection.requestAuth): Opens or updates a standardized authentication modal for the calling app.
+///
+/// Send it with [`SlackClient::apps_user_connection_request_auth`].
+#[doc(alias = "apps.user.connection.requestAuth")]
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
+pub struct AppsUserConnectionRequestAuthRequest {
+    /// The connection to render. Its `icon_url` defaults to the app's own avatar when omitted.
+    pub primary_provider: serde_json::Value,
+    /// The `trigger_id` from the `user_connection` event. Opens a new modal. When `primary_provider` has an `auth_url`, Slack may open it for the user immediately instead.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trigger_id: Option<String>,
+    /// The user whose auth modal to update. Required when `trigger_id` is omitted, and ignored when it is present.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_id: Option<String>,
+}
+
+impl AppsUserConnectionRequestAuthRequest {
+    pub fn new(primary_provider: serde_json::Value) -> Self {
+        Self {
+            primary_provider,
+            trigger_id: None,
+            user_id: None,
+        }
+    }
+
+    pub fn trigger_id(mut self, trigger_id: impl Into<String>) -> Self {
+        self.trigger_id = Some(trigger_id.into());
+        self
+    }
+
+    pub fn user_id(mut self, user_id: impl Into<String>) -> Self {
+        self.user_id = Some(user_id.into());
+        self
+    }
+}
+
+impl SlackApiMethod for AppsUserConnectionRequestAuthRequest {
+    const METHOD: &'static str = "apps.user.connection.requestAuth";
+    type Response = AppsUserConnectionRequestAuthResponse;
+}
+
+/// Successful response of the Slack Web API method [`apps.user.connection.requestAuth`](https://docs.slack.dev/reference/methods/apps.user.connection.requestAuth).
+#[doc(alias = "apps.user.connection.requestAuth")]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AppsUserConnectionRequestAuthResponse {
+    /// Fields returned by Slack. This method has no documented response example.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_object",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub response_metadata: Option<ResponseMetadata>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub warning: Option<String>,
+}
+
 /// Arguments for the Slack Web API method [`apps.user.connection.update`](https://docs.slack.dev/reference/methods/apps.user.connection.update): Updates the connection status between a user and an app.
 ///
 /// Send it with [`SlackClient::apps_user_connection_update`].
@@ -1914,7 +2062,7 @@ pub struct AppsUninstallResponse {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[non_exhaustive]
 pub struct AppsUserConnectionUpdateRequest {
-    /// The ID of the user for the status update.
+    /// The ID of the user whose connection status is being updated.
     pub user_id: String,
     /// The status that should be set for the user.
     pub status: String,
@@ -2212,7 +2360,7 @@ impl SlackClient {
     ///
     /// - user token: `app_configurations:write`
     ///
-    /// Rate limit: Tier 1 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
     ///
     /// # Errors
     ///
@@ -2242,7 +2390,7 @@ impl SlackClient {
 
     /// Calls the Slack Web API method [`apps.manifest.create`](https://docs.slack.dev/reference/methods/apps.manifest.create): Create an app from an app manifest.
     ///
-    /// Rate limit: Tier 1 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
     ///
     /// # Errors
     ///
@@ -2257,7 +2405,7 @@ impl SlackClient {
 
     /// Calls the Slack Web API method [`apps.manifest.delete`](https://docs.slack.dev/reference/methods/apps.manifest.delete): Permanently deletes an app created through app manifests
     ///
-    /// Rate limit: Tier 1 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
     ///
     /// # Errors
     ///
@@ -2287,7 +2435,7 @@ impl SlackClient {
 
     /// Calls the Slack Web API method [`apps.manifest.update`](https://docs.slack.dev/reference/methods/apps.manifest.update): Update an app from an app manifest
     ///
-    /// Rate limit: Tier 1 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
     ///
     /// # Errors
     ///
@@ -2330,11 +2478,37 @@ impl SlackClient {
         self.call(request).await
     }
 
+    /// Calls the Slack Web API method [`apps.user.connection.bulkUpdate`](https://docs.slack.dev/reference/methods/apps.user.connection.bulkUpdate): Updates the connection status between an app and many users in one call.
+    ///
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SlackError::Api`] when Slack answers `"ok": false`; see [`SlackClient::call`] for the other cases.
+    #[doc(alias = "apps.user.connection.bulkUpdate")]
+    pub async fn apps_user_connection_bulk_update(
+        &self,
+        request: &AppsUserConnectionBulkUpdateRequest,
+    ) -> Result<AppsUserConnectionBulkUpdateResponse, SlackError> {
+        self.call(request).await
+    }
+
+    /// Calls the Slack Web API method [`apps.user.connection.requestAuth`](https://docs.slack.dev/reference/methods/apps.user.connection.requestAuth): Opens or updates a standardized authentication modal for the calling app.
+    ///
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SlackError::Api`] when Slack answers `"ok": false`; see [`SlackClient::call`] for the other cases.
+    #[doc(alias = "apps.user.connection.requestAuth")]
+    pub async fn apps_user_connection_request_auth(
+        &self,
+        request: &AppsUserConnectionRequestAuthRequest,
+    ) -> Result<AppsUserConnectionRequestAuthResponse, SlackError> {
+        self.call(request).await
+    }
+
     /// Calls the Slack Web API method [`apps.user.connection.update`](https://docs.slack.dev/reference/methods/apps.user.connection.update): Updates the connection status between a user and an app.
-    ///
-    /// Required scopes:
-    ///
-    /// - user token: `users:write`
     ///
     /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
     ///

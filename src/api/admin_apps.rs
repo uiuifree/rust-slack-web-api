@@ -1277,7 +1277,7 @@ pub struct AdminAppsPermissionsSetRequest {
         serialize_with = "crate::form::as_json"
     )]
     pub user_ids: Option<Vec<String>>,
-    /// List of encoded usergroup IDs
+    /// List of encoded usergroup IDs the permission applies to. With named\_entities the listed groups may access the app; with named\_entities\_exclude they may not
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usergroup_ids: Option<Vec<String>>,
     /// The mode that defines where the app can be used in channels

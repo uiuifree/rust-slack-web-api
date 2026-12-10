@@ -19,7 +19,7 @@ pub struct ChatAppendStreamRequest {
     pub channel: String,
     /// The timestamp of the streaming message.
     pub ts: String,
-    /// Array of streaming chunks.
+    /// Array of streaming chunks that can contain either markdown text or task updates
     #[serde(
         skip_serializing_if = "Option::is_none",
         serialize_with = "crate::form::as_json"

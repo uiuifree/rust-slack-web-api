@@ -84,6 +84,84 @@ async fn admin_analytics_get_file() {
 
 #[tokio::test]
 #[allow(deprecated)]
+async fn admin_analytics_members_activity() {
+    let req = AdminAnalyticsMembersActivityRequest::new()
+        .date("2026-09-30")
+        .team_id("T1234567890")
+        .member_types(vec!["A1".to_string(), "A2".to_string()])
+        .user_ids(vec!["A1".to_string(), "A2".to_string()])
+        .cursor("Y3Vyc29yX21hcms6QW9JSUtqWTA=")
+        .limit(1);
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(
+        AdminAnalyticsMembersActivityResponse::default().next_cursor(),
+        None
+    );
+    let page = AdminAnalyticsMembersActivityResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("admin.analytics.members.activity", r#"{"ok": true, "date": "2026-09-30", "available_date_range": {"start_date": "2025-11-01", "end_date": "2026-09-30"}, "members": [{"user_id": "U0123ABCD", "team_id": "E0123ABCD", "enterprise_id": "E0123ABCD", "date_created": 1600000000, "account_type": "member", "is_admin": false, "is_owner": false, "is_primary_owner": false, "is_restricted": false, "is_ultra_restricted": false, "date_last_active": 1760054400, "active_day_count": 1, "message_count": 14, "reaction_count": 3, "ai_usage_count": 2}], "total_count": 1250, "response_metadata": {"next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="}}"#).await;
+        let res = client
+            .admin_analytics_members_activity(&req)
+            .await
+            .expect("admin.analytics.members.activity");
+        assert_preserved(
+            "admin.analytics.members.activity",
+            r#"{"ok": true, "date": "2026-09-30", "available_date_range": {"start_date": "2025-11-01", "end_date": "2026-09-30"}, "members": [{"user_id": "U0123ABCD", "team_id": "E0123ABCD", "enterprise_id": "E0123ABCD", "date_created": 1600000000, "account_type": "member", "is_admin": false, "is_owner": false, "is_primary_owner": false, "is_restricted": false, "is_ultra_restricted": false, "date_last_active": 1760054400, "active_day_count": 1, "message_count": 14, "reaction_count": 3, "ai_usage_count": 2}], "total_count": 1250, "response_metadata": {"next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_analytics_members_metadata() {
+    let req = AdminAnalyticsMembersMetadataRequest::new()
+        .include_deactivated_since("2026-09-01")
+        .team_id("T1234567890")
+        .member_types(vec!["A1".to_string(), "A2".to_string()])
+        .query("jane doe")
+        .cursor("Y3Vyc29yX21hcms6QW9JSUtqWTA=")
+        .limit(1);
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(
+        AdminAnalyticsMembersMetadataResponse::default().next_cursor(),
+        None
+    );
+    let page = AdminAnalyticsMembersMetadataResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("admin.analytics.members.metadata", r#"{"ok": true, "members": [{"user_id": "U0123ABCD", "team_id": "E0123ABCD", "enterprise_id": "E0123ABCD", "date_created": 1600000000, "username": "jane.doe", "real_name": "Jane Doe", "display_name": "jane", "user_title": "Staff Engineer", "email": "jane.doe@example.com", "workspaces": {"T0123ABCD": "Engineering", "T0456EFGH": "Design"}, "department": "Platform", "cost_center": "CC-1234", "country": "US"}], "response_metadata": {"next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="}, "total_count": 1250}"#).await;
+        let res = client
+            .admin_analytics_members_metadata(&req)
+            .await
+            .expect("admin.analytics.members.metadata");
+        assert_preserved(
+            "admin.analytics.members.metadata",
+            r#"{"ok": true, "members": [{"user_id": "U0123ABCD", "team_id": "E0123ABCD", "enterprise_id": "E0123ABCD", "date_created": 1600000000, "username": "jane.doe", "real_name": "Jane Doe", "display_name": "jane", "user_title": "Staff Engineer", "email": "jane.doe@example.com", "workspaces": {"T0123ABCD": "Engineering", "T0456EFGH": "Design"}, "department": "Platform", "cost_center": "CC-1234", "country": "US"}], "response_metadata": {"next_cursor": "Y3Vyc29yX21hcms6QW9JSUtqWTA="}, "total_count": 1250}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
 async fn admin_analytics_messages_activity() {
     let req = AdminAnalyticsMessagesActivityRequest::new("x")
         .oldest_ts("x")
@@ -150,6 +228,78 @@ async fn admin_analytics_messages_metadata() {
         assert_preserved(
             "admin.analytics.messages.metadata",
             r#"{"ok": true, "messages": [{"type": "message", "ts": "1234567890.123456", "user_id": "U123ABC456", "text_character_count": 42, "subtype": "bot_message", "thread_ts": "1234567890.123456", "reactions": [{"name": "thumbsup", "count": 5}], "files": [{"id": "F123ABC456", "created": 1234567890, "timestamp": 1234567890, "mimetype": "image/png", "filetype": "png", "pretty_type": "PNG"}]}], "response_metadata": {"next_cursor": "abcd..."}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_analytics_slackbot_skills() {
+    let req = AdminAnalyticsSlackbotSkillsRequest::new()
+        .date("2026-09-13")
+        .cursor("rINXW545qlMoCHsOvVoSbLyn")
+        .limit(1);
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(
+        AdminAnalyticsSlackbotSkillsResponse::default().next_cursor(),
+        None
+    );
+    let page = AdminAnalyticsSlackbotSkillsResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("admin.analytics.slackbot.skills", r#"{"ok": true, "date": "2026-09-13", "available_date_range": {"start_date": "2025-09-14", "end_date": "2026-09-13"}, "skill_usage": [{"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W111AAA111", "email_address": "person@acme.com", "skills": [{"id": "F111AAA111", "name": "Summarize Channel", "use_count": 5, "added_count": 2, "shared_count": 1}, {"id": "F222BBB222", "name": "Draft Reply", "use_count": 3, "added_count": 1, "shared_count": 0}]}, {"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W222BBB222", "skills": [{"id": "F111AAA111", "name": "Summarize Channel", "use_count": 1, "added_count": 0, "shared_count": 0}]}], "response_metadata": {"next_cursor": "rINXW545qlMoCHsOvVoSbLyn"}}"#).await;
+        let res = client
+            .admin_analytics_slackbot_skills(&req)
+            .await
+            .expect("admin.analytics.slackbot.skills");
+        assert_preserved(
+            "admin.analytics.slackbot.skills",
+            r#"{"ok": true, "date": "2026-09-13", "available_date_range": {"start_date": "2025-09-14", "end_date": "2026-09-13"}, "skill_usage": [{"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W111AAA111", "email_address": "person@acme.com", "skills": [{"id": "F111AAA111", "name": "Summarize Channel", "use_count": 5, "added_count": 2, "shared_count": 1}, {"id": "F222BBB222", "name": "Draft Reply", "use_count": 3, "added_count": 1, "shared_count": 0}]}, {"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W222BBB222", "skills": [{"id": "F111AAA111", "name": "Summarize Channel", "use_count": 1, "added_count": 0, "shared_count": 0}]}], "response_metadata": {"next_cursor": "rINXW545qlMoCHsOvVoSbLyn"}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_analytics_slackbot_tools() {
+    let req = AdminAnalyticsSlackbotToolsRequest::new()
+        .date("2026-09-13")
+        .cursor("rINXW545qlMoCHsOvVoSbLyn")
+        .limit(1);
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(
+        AdminAnalyticsSlackbotToolsResponse::default().next_cursor(),
+        None
+    );
+    let page = AdminAnalyticsSlackbotToolsResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("admin.analytics.slackbot.tools", r#"{"ok": true, "date": "2026-09-13", "available_date_range": {"start_date": "2025-09-14", "end_date": "2026-09-13"}, "tool_usage": [{"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W111AAA111", "email_address": "person@acme.com", "tools": [{"name": "Web Search", "use_count": 5}, {"name": "Update Slack Canvas", "use_count": 3}]}, {"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W222BBB222", "tools": [{"name": "Web Search", "use_count": 1}]}], "response_metadata": {"next_cursor": "rINXW545qlMoCHsOvVoSbLyn"}}"#).await;
+        let res = client
+            .admin_analytics_slackbot_tools(&req)
+            .await
+            .expect("admin.analytics.slackbot.tools");
+        assert_preserved(
+            "admin.analytics.slackbot.tools",
+            r#"{"ok": true, "date": "2026-09-13", "available_date_range": {"start_date": "2025-09-14", "end_date": "2026-09-13"}, "tool_usage": [{"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W111AAA111", "email_address": "person@acme.com", "tools": [{"name": "Web Search", "use_count": 5}, {"name": "Update Slack Canvas", "use_count": 3}]}, {"date": "2026-09-13", "enterprise_id": "E123ABC456", "user_id": "W222BBB222", "tools": [{"name": "Web Search", "use_count": 1}]}], "response_metadata": {"next_cursor": "rINXW545qlMoCHsOvVoSbLyn"}}"#,
             &res,
         );
     }
@@ -1164,6 +1314,40 @@ async fn admin_conversations_invite() {
 
 #[tokio::test]
 #[allow(deprecated)]
+async fn admin_conversations_kick() {
+    let req = AdminConversationsKickRequest::new("x", vec!["A1".to_string(), "A2".to_string()]);
+    {
+        let (_server, client) = setup(
+            "admin.conversations.kick",
+            r#"{"ok": true, "removed_user_ids": ["U12345", "U67890"], "failed_user_ids": []}"#,
+        )
+        .await;
+        let res = client
+            .admin_conversations_kick(&req)
+            .await
+            .expect("admin.conversations.kick");
+        assert_preserved(
+            "admin.conversations.kick",
+            r#"{"ok": true, "removed_user_ids": ["U12345", "U67890"], "failed_user_ids": []}"#,
+            &res,
+        );
+    }
+    {
+        let (_server, client) = setup("admin.conversations.kick", r#"{"ok": true, "removed_user_ids": ["U12345"], "failed_user_ids": [{"user_id": "U67890", "error": "not_in_channel"}], "warning": "failed_for_some_users", "response_metadata": {"warnings": ["failed_for_some_users"]}}"#).await;
+        let res = client
+            .admin_conversations_kick(&req)
+            .await
+            .expect("admin.conversations.kick");
+        assert_preserved(
+            "admin.conversations.kick",
+            r#"{"ok": true, "removed_user_ids": ["U12345"], "failed_user_ids": [{"user_id": "U67890", "error": "not_in_channel"}], "warning": "failed_for_some_users", "response_metadata": {"warnings": ["failed_for_some_users"]}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
 async fn admin_conversations_link_objects() {
     let req =
         AdminConversationsLinkObjectsRequest::new("x", "0019000000DmehKAAR", "00DGC00000024hsuWY");
@@ -1824,6 +2008,95 @@ async fn admin_roles_remove_assignments() {
 
 #[tokio::test]
 #[allow(deprecated)]
+async fn admin_slackbot_skills_list() {
+    let req = AdminSlackbotSkillsListRequest::new()
+        .category("x")
+        .cursor("x")
+        .limit(1)
+        .creator_ids(vec!["A1".to_string(), "A2".to_string()])
+        .publish_status("x")
+        .auto_enabled_status("x")
+        .sort("x")
+        .sort_dir("x")
+        .custom_category_id("x");
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(
+        AdminSlackbotSkillsListResponse::default().next_cursor(),
+        None
+    );
+    let page = AdminSlackbotSkillsListResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("admin.slackbot.skills.list", r#"{"ok": true, "skills": [{"id": "F0123ABCD", "display_name": "Daily priorities", "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "visibility": "invite_only", "is_official": false, "usage_count": 1840, "library_count": 312, "auto_enabled": {"permission_type": "named_entities", "usergroup_ids": ["S0123ABCD"]}}], "response_metadata": {"next_cursor": ""}}"#).await;
+        let res = client
+            .admin_slackbot_skills_list(&req)
+            .await
+            .expect("admin.slackbot.skills.list");
+        assert_preserved(
+            "admin.slackbot.skills.list",
+            r#"{"ok": true, "skills": [{"id": "F0123ABCD", "display_name": "Daily priorities", "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "visibility": "invite_only", "is_official": false, "usage_count": 1840, "library_count": 312, "auto_enabled": {"permission_type": "named_entities", "usergroup_ids": ["S0123ABCD"]}}], "response_metadata": {"next_cursor": ""}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_slackbot_skills_publish() {
+    let req = AdminSlackbotSkillsPublishRequest::new(vec!["A1".to_string(), "A2".to_string()]);
+    {
+        let (_server, client) = setup("admin.slackbot.skills.publish", r#"{"ok": true}"#).await;
+        let res = client
+            .admin_slackbot_skills_publish(&req)
+            .await
+            .expect("admin.slackbot.skills.publish");
+        assert_preserved("admin.slackbot.skills.publish", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_slackbot_skills_set_auto_enabled() {
+    let req = AdminSlackbotSkillsSetAutoEnabledRequest::new("x", "x")
+        .usergroup_ids(vec!["A1".to_string(), "A2".to_string()]);
+    {
+        let (_server, client) = setup("admin.slackbot.skills.setAutoEnabled", r#"{"ok": true, "skill_id": "F0123ABCD", "permission_type": "named_entities", "usergroup_ids": ["S0123ABCD"]}"#).await;
+        let res = client
+            .admin_slackbot_skills_set_auto_enabled(&req)
+            .await
+            .expect("admin.slackbot.skills.setAutoEnabled");
+        assert_preserved(
+            "admin.slackbot.skills.setAutoEnabled",
+            r#"{"ok": true, "skill_id": "F0123ABCD", "permission_type": "named_entities", "usergroup_ids": ["S0123ABCD"]}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_slackbot_skills_unpublish() {
+    let req = AdminSlackbotSkillsUnpublishRequest::new(vec!["A1".to_string(), "A2".to_string()]);
+    {
+        let (_server, client) = setup("admin.slackbot.skills.unpublish", r#"{"ok": true}"#).await;
+        let res = client
+            .admin_slackbot_skills_unpublish(&req)
+            .await
+            .expect("admin.slackbot.skills.unpublish");
+        assert_preserved("admin.slackbot.skills.unpublish", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
 async fn admin_teams_admins_list() {
     let req = AdminTeamsAdminsListRequest::new("x")
         .limit(1)
@@ -2088,12 +2361,14 @@ async fn admin_usergroups_add_teams() {
 #[tokio::test]
 #[allow(deprecated)]
 async fn admin_usergroups_add_users() {
-    let req =
-        AdminUsergroupsAddUsersRequest::new("S0604QSJC", vec!["A1".to_string(), "A2".to_string()]);
+    let req = AdminUsergroupsAddUsersRequest::new(
+        "S0123ABC456",
+        vec!["A1".to_string(), "A2".to_string()],
+    );
     {
         let (_server, client) = setup(
             "admin.usergroups.addUsers",
-            r#"{"ok": true, "invalid_users": [{"user_id": "U060RNRCZ", "reason": "guest_user"}]}"#,
+            r#"{"ok": true, "invalid_users": [{"user_id": "U222BBB222", "reason": "guest_user"}]}"#,
         )
         .await;
         let res = client
@@ -2102,7 +2377,7 @@ async fn admin_usergroups_add_users() {
             .expect("admin.usergroups.addUsers");
         assert_preserved(
             "admin.usergroups.addUsers",
-            r#"{"ok": true, "invalid_users": [{"user_id": "U060RNRCZ", "reason": "guest_user"}]}"#,
+            r#"{"ok": true, "invalid_users": [{"user_id": "U222BBB222", "reason": "guest_user"}]}"#,
             &res,
         );
     }
@@ -2260,6 +2535,52 @@ async fn admin_usergroups_upload_users() {
 
 #[tokio::test]
 #[allow(deprecated)]
+async fn admin_users_access_pause() {
+    let req =
+        AdminUsersAccessPauseRequest::new(vec!["A1".to_string(), "A2".to_string()]).reason("x");
+    {
+        let (_server, client) = setup(
+            "admin.users.access.pause",
+            r#"{"ok": true, "invalid_users": []}"#,
+        )
+        .await;
+        let res = client
+            .admin_users_access_pause(&req)
+            .await
+            .expect("admin.users.access.pause");
+        assert_preserved(
+            "admin.users.access.pause",
+            r#"{"ok": true, "invalid_users": []}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_users_access_resume() {
+    let req =
+        AdminUsersAccessResumeRequest::new(vec!["A1".to_string(), "A2".to_string()]).reason("x");
+    {
+        let (_server, client) = setup(
+            "admin.users.access.resume",
+            r#"{"ok": true, "invalid_users": []}"#,
+        )
+        .await;
+        let res = client
+            .admin_users_access_resume(&req)
+            .await
+            .expect("admin.users.access.resume");
+        assert_preserved(
+            "admin.users.access.resume",
+            r#"{"ok": true, "invalid_users": []}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
 async fn admin_users_assign() {
     let req = AdminUsersAssignRequest::new("x", "x")
         .is_restricted(true)
@@ -2272,6 +2593,20 @@ async fn admin_users_assign() {
             .await
             .expect("admin.users.assign");
         assert_preserved("admin.users.assign", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn admin_users_deactivate() {
+    let req = AdminUsersDeactivateRequest::new("W12345678");
+    {
+        let (_server, client) = setup("admin.users.deactivate", r#"{"ok": true}"#).await;
+        let res = client
+            .admin_users_deactivate(&req)
+            .await
+            .expect("admin.users.deactivate");
+        assert_preserved("admin.users.deactivate", r#"{"ok": true}"#, &res);
     }
 }
 
@@ -2735,6 +3070,214 @@ async fn admin_workflows_unpublish() {
             .await
             .expect("admin.workflows.unpublish");
         assert_preserved("admin.workflows.unpublish", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_archive() {
+    let req = AgentsConversationsArchiveRequest::new("x").summary_message_ts("1234567890.123456");
+    {
+        let (_server, client) = setup("agents.conversations.archive", r#"{"ok": true}"#).await;
+        let res = client
+            .agents_conversations_archive(&req)
+            .await
+            .expect("agents.conversations.archive");
+        assert_preserved("agents.conversations.archive", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_create() {
+    let req = AgentsConversationsCreateRequest::new("Help me debug auth flow")
+        .team_id("T1234567890")
+        .session_id("ses_abc123")
+        .is_private(true)
+        .origin_channel_id("C1234567890")
+        .origin_message_ts("1234567890.123456");
+    {
+        let (_server, client) = setup(
+            "agents.conversations.create",
+            r#"{"ok": true, "channel_id": "C9876543210"}"#,
+        )
+        .await;
+        let res = client
+            .agents_conversations_create(&req)
+            .await
+            .expect("agents.conversations.create");
+        assert_preserved(
+            "agents.conversations.create",
+            r#"{"ok": true, "channel_id": "C9876543210"}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_get_canvas() {
+    let req = AgentsConversationsGetCanvasRequest::new("x", "x")
+        .content_format("x")
+        .include_resolved(true);
+    {
+        let (_server, client) = setup("agents.conversations.getCanvas", r##"{"ok": true, "canvas_id": "F1234567890", "title": "Migration plan", "content": "# Migration plan\n\n1. Inventory cron jobs…", "comments": [{"id": "An12345", "ts": "1717180000.000100", "user_id": "U2345678901", "text": "Can we do the billing jobs last?", "quoted_text": "1. Inventory cron jobs", "is_resolved": false, "replies": [{"ts": "1717180100.000200", "user_id": "U3456789012", "text": "+1, those are the riskiest"}], "has_more_replies": false}], "has_more_comments": false}"##).await;
+        let res = client
+            .agents_conversations_get_canvas(&req)
+            .await
+            .expect("agents.conversations.getCanvas");
+        assert_preserved(
+            "agents.conversations.getCanvas",
+            r##"{"ok": true, "canvas_id": "F1234567890", "title": "Migration plan", "content": "# Migration plan\n\n1. Inventory cron jobs…", "comments": [{"id": "An12345", "ts": "1717180000.000100", "user_id": "U2345678901", "text": "Can we do the billing jobs last?", "quoted_text": "1. Inventory cron jobs", "is_resolved": false, "replies": [{"ts": "1717180100.000200", "user_id": "U3456789012", "text": "+1, those are the riskiest"}], "has_more_replies": false}], "has_more_comments": false}"##,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_list_views() {
+    let req = AgentsConversationsListViewsRequest::new("x");
+    {
+        let (_server, client) = setup("agents.conversations.listViews", r#"{"ok": true, "views": [{"view_id": "Ct0123456789", "view_key": "reports/coverage.html", "file_id": "F0123456789", "label": "Coverage", "content_version": 3, "date_added": 1794500000}], "session_views": [{"view_id": "Ct0123456789", "type": "html", "view_key": "reports/coverage.html", "name": "Coverage", "file_id": "F0123456789", "owner_bot_user_id": "U0123456789", "content_version": 3, "date_added": 1794500000}, {"view_id": "code", "type": "diff", "file_id": "F0123456790", "content_version": 2, "date_added": 1794500100}, {"view_id": "Ct0123456791", "type": "diff", "view_key": "diffs/retry-fix", "name": "Retry fix", "file_id": "F0123456791", "owner_bot_user_id": "U0123456789", "content_version": 1, "date_added": 1794500150}, {"view_id": "Ct0123456792", "type": "list", "name": "Launch checklist", "file_id": "F0123456792", "owner_bot_user_id": "U0123456789", "content_version": 1, "date_added": 1794500180}, {"view_id": "Ct0123456790", "type": "pull_request", "view_key": "borant/billing#42", "name": "Migrate billing cron", "pr_url": "https://github.com/borant/billing/pull/42", "owner_bot_user_id": "U0123456789", "content_version": 1, "date_added": 1794500200}]}"#).await;
+        let res = client
+            .agents_conversations_list_views(&req)
+            .await
+            .expect("agents.conversations.listViews");
+        assert_preserved(
+            "agents.conversations.listViews",
+            r#"{"ok": true, "views": [{"view_id": "Ct0123456789", "view_key": "reports/coverage.html", "file_id": "F0123456789", "label": "Coverage", "content_version": 3, "date_added": 1794500000}], "session_views": [{"view_id": "Ct0123456789", "type": "html", "view_key": "reports/coverage.html", "name": "Coverage", "file_id": "F0123456789", "owner_bot_user_id": "U0123456789", "content_version": 3, "date_added": 1794500000}, {"view_id": "code", "type": "diff", "file_id": "F0123456790", "content_version": 2, "date_added": 1794500100}, {"view_id": "Ct0123456791", "type": "diff", "view_key": "diffs/retry-fix", "name": "Retry fix", "file_id": "F0123456791", "owner_bot_user_id": "U0123456789", "content_version": 1, "date_added": 1794500150}, {"view_id": "Ct0123456792", "type": "list", "name": "Launch checklist", "file_id": "F0123456792", "owner_bot_user_id": "U0123456789", "content_version": 1, "date_added": 1794500180}, {"view_id": "Ct0123456790", "type": "pull_request", "view_key": "borant/billing#42", "name": "Migrate billing cron", "pr_url": "https://github.com/borant/billing/pull/42", "owner_bot_user_id": "U0123456789", "content_version": 1, "date_added": 1794500200}]}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_remove_view() {
+    let req = AgentsConversationsRemoveViewRequest::new("x")
+        .view_key("x")
+        .view_id("x");
+    {
+        let (_server, client) = setup(
+            "agents.conversations.removeView",
+            r#"{"ok": true, "channel_id": "C9876543210", "view_id": "T1234567890"}"#,
+        )
+        .await;
+        let res = client
+            .agents_conversations_remove_view(&req)
+            .await
+            .expect("agents.conversations.removeView");
+        assert_preserved(
+            "agents.conversations.removeView",
+            r#"{"ok": true, "channel_id": "C9876543210", "view_id": "T1234567890"}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_set_canvas_content() {
+    let req = AgentsConversationsSetCanvasContentRequest::new("x", "x", "x");
+    {
+        let (_server, client) = setup(
+            "agents.conversations.setCanvasContent",
+            r#"{"ok": true, "canvas_id": "F1234567890", "sections_changed_count": 2}"#,
+        )
+        .await;
+        let res = client
+            .agents_conversations_set_canvas_content(&req)
+            .await
+            .expect("agents.conversations.setCanvasContent");
+        assert_preserved(
+            "agents.conversations.setCanvasContent",
+            r#"{"ok": true, "canvas_id": "F1234567890", "sections_changed_count": 2}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_set_commands() {
+    let req = AgentsConversationsSetCommandsRequest::new("x", vec![serde_json::json!({"k": "v"})]);
+    {
+        let (_server, client) = setup(
+            "agents.conversations.setCommands",
+            r#"{"ok": true, "channel_id": "C9876543210", "command_count": 3}"#,
+        )
+        .await;
+        let res = client
+            .agents_conversations_set_commands(&req)
+            .await
+            .expect("agents.conversations.setCommands");
+        assert_preserved(
+            "agents.conversations.setCommands",
+            r#"{"ok": true, "channel_id": "C9876543210", "command_count": 3}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_set_properties() {
+    let req = AgentsConversationsSetPropertiesRequest::new("x")
+        .title("x")
+        .status("x")
+        .code_channel(serde_json::json!({"k": "v"}))
+        .agent_resource(serde_json::json!({"k": "v"}));
+    {
+        let (_server, client) = setup(
+            "agents.conversations.setProperties",
+            r#"{"ok": true, "channel_id": "C9876543210"}"#,
+        )
+        .await;
+        let res = client
+            .agents_conversations_set_properties(&req)
+            .await
+            .expect("agents.conversations.setProperties");
+        assert_preserved(
+            "agents.conversations.setProperties",
+            r#"{"ok": true, "channel_id": "C9876543210"}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn agents_conversations_set_view() {
+    let req = AgentsConversationsSetViewRequest::new("x")
+        .r#type("x")
+        .view_key("x")
+        .content("x")
+        .file_id("x")
+        .blocks(vec![slack_web_api::blocks::Block::from(
+            slack_web_api::blocks::DividerBlock::new(),
+        )])
+        .canvas_id("x")
+        .list_id("x")
+        .pr_url("x")
+        .access_level("x")
+        .agent_content_hash("x")
+        .base_branch("x")
+        .head_branch("x")
+        .name("x")
+        .label("x")
+        .csp(serde_json::json!({"k": "v"}));
+    {
+        let (_server, client) = setup("agents.conversations.setView", r#"{"ok": true, "channel_id": "C9876543210", "view_id": "Ct1234567890", "file_id": "F1234567890", "canvas_id": "F1234567890", "content_version": 1, "type": "canvas"}"#).await;
+        let res = client
+            .agents_conversations_set_view(&req)
+            .await
+            .expect("agents.conversations.setView");
+        assert_preserved(
+            "agents.conversations.setView",
+            r#"{"ok": true, "channel_id": "C9876543210", "view_id": "Ct1234567890", "file_id": "F1234567890", "canvas_id": "F1234567890", "content_version": 1, "type": "canvas"}"#,
+            &res,
+        );
     }
 }
 
@@ -3264,6 +3807,42 @@ async fn apps_uninstall() {
 
 #[tokio::test]
 #[allow(deprecated)]
+async fn apps_user_connection_bulk_update() {
+    let req = AppsUserConnectionBulkUpdateRequest::new()
+        .connected_user_ids(vec!["A1".to_string(), "A2".to_string()])
+        .disconnected_user_ids(vec!["A1".to_string(), "A2".to_string()]);
+    {
+        let (_server, client) = setup("apps.user.connection.bulkUpdate", r#"{"ok": true, "changed_user_ids": ["U01ABCDEF"], "failures": [{"user_id": "U09ZZZZZZ", "error": "user_not_found"}]}"#).await;
+        let res = client
+            .apps_user_connection_bulk_update(&req)
+            .await
+            .expect("apps.user.connection.bulkUpdate");
+        assert_preserved(
+            "apps.user.connection.bulkUpdate",
+            r#"{"ok": true, "changed_user_ids": ["U01ABCDEF"], "failures": [{"user_id": "U09ZZZZZZ", "error": "user_not_found"}]}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn apps_user_connection_request_auth() {
+    let req = AppsUserConnectionRequestAuthRequest::new(serde_json::json!({"k": "v"}))
+        .trigger_id("x")
+        .user_id("U12345678");
+    {
+        let (_server, client) = setup("apps.user.connection.requestAuth", r#"{"ok": true}"#).await;
+        let res = client
+            .apps_user_connection_request_auth(&req)
+            .await
+            .expect("apps.user.connection.requestAuth");
+        assert_preserved("apps.user.connection.requestAuth", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
 async fn apps_user_connection_update() {
     let req = AppsUserConnectionUpdateRequest::new("U12345678", "connected");
     {
@@ -3315,14 +3894,26 @@ async fn assistant_search_context() {
     };
     assert_eq!(page.next_cursor(), Some("n"));
     {
-        let (_server, client) = setup("assistant.search.context", r#"{"ok": true, "results": {"messages": [{"author_name": "Jennifer Hynes", "author_user_id": "U0123456", "team_id": "T0123456", "channel_id": "C0123456", "channel_name": "proj-gizmo", "message_ts": "123456.7890", "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...", "is_author_bot": false, "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789", "blocks": [{"type": "rich_text", "block_id": "0c2PW", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App..."}]}]}], "context_messages": {"before": [{"text": "What are we discussing in today's sync?", "user_id:": "U098765", "ts": "123456.7777", "blocks": [{"type": "rich_text", "block_id": "0c5KQ", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "What are we discussing in today's sync?"}]}]}]}], "after": [{"text": "Woohoo! Exciting news!", "user_id:": "U555930", "ts": "123456.9999", "blocks": [{"type": "rich_text", "block_id": "0P6G5", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Woohoo! Exciting news!"}]}]}]}]}}], "files": [{"uploader_user_id": "U0123456", "author_user_id": "U0123456", "author_name": "Jennifer Hynes", "team_id": "T0123456", "file_id": "F0123456", "date_created": 1733260762, "date_updated": 1733260763, "title": "Project tracker", "file_type": "application/vnd.slack-list", "permalink": "https://mycompany.slack.com/lists/T0123456/F0123456", "content": "Project tracker"}], "channels": [{"team_id": "T0123456", "creator_user_id": "U0123456", "creator_name": "Jennifer Hynes", "date_created": 1746570052, "date_updated": 1746570052, "name": "project-gizmo", "topic": "Launch date: Q4 2025", "purpose": "Discuss project-related topics on the new Gizmo app update", "permalink": "https://slack.com/archives/C123456"}]}, "response_metadata": {"next_cursor": "Q1VSUkVOVF9QQUdFOjI="}}"#).await;
+        let (_server, client) = setup("assistant.search.context", r#"{"ok": true, "results": {"messages": [{"author_user_id": "U0123456", "team_id": "T0123456", "channel_id": "C0123456", "message_ts": "123456.7890", "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...", "is_author_bot": false, "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789"}]}, "response_metadata": {"next_cursor": "Q1VSUkVOVF9QQUdFOjI="}}"#).await;
         let res = client
             .assistant_search_context(&req)
             .await
             .expect("assistant.search.context");
         assert_preserved(
             "assistant.search.context",
-            r#"{"ok": true, "results": {"messages": [{"author_name": "Jennifer Hynes", "author_user_id": "U0123456", "team_id": "T0123456", "channel_id": "C0123456", "channel_name": "proj-gizmo", "message_ts": "123456.7890", "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...", "is_author_bot": false, "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789", "blocks": [{"type": "rich_text", "block_id": "0c2PW", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App..."}]}]}], "context_messages": {"before": [{"text": "What are we discussing in today's sync?", "user_id:": "U098765", "ts": "123456.7777", "blocks": [{"type": "rich_text", "block_id": "0c5KQ", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "What are we discussing in today's sync?"}]}]}]}], "after": [{"text": "Woohoo! Exciting news!", "user_id:": "U555930", "ts": "123456.9999", "blocks": [{"type": "rich_text", "block_id": "0P6G5", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Woohoo! Exciting news!"}]}]}]}]}}], "files": [{"uploader_user_id": "U0123456", "author_user_id": "U0123456", "author_name": "Jennifer Hynes", "team_id": "T0123456", "file_id": "F0123456", "date_created": 1733260762, "date_updated": 1733260763, "title": "Project tracker", "file_type": "application/vnd.slack-list", "permalink": "https://mycompany.slack.com/lists/T0123456/F0123456", "content": "Project tracker"}], "channels": [{"team_id": "T0123456", "creator_user_id": "U0123456", "creator_name": "Jennifer Hynes", "date_created": 1746570052, "date_updated": 1746570052, "name": "project-gizmo", "topic": "Launch date: Q4 2025", "purpose": "Discuss project-related topics on the new Gizmo app update", "permalink": "https://slack.com/archives/C123456"}]}, "response_metadata": {"next_cursor": "Q1VSUkVOVF9QQUdFOjI="}}"#,
+            r#"{"ok": true, "results": {"messages": [{"author_user_id": "U0123456", "team_id": "T0123456", "channel_id": "C0123456", "message_ts": "123456.7890", "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...", "is_author_bot": false, "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789"}]}, "response_metadata": {"next_cursor": "Q1VSUkVOVF9QQUdFOjI="}}"#,
+            &res,
+        );
+    }
+    {
+        let (_server, client) = setup("assistant.search.context", r#"{"ok": true, "results": {"messages": [{"author_name": "Jennifer Hynes", "author_user_id": "U0123456", "team_id": "T0123456", "channel_id": "C0123456", "channel_name": "proj-gizmo", "message_ts": "123456.7890", "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...", "is_author_bot": false, "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789", "blocks": [{"type": "rich_text", "block_id": "0c2PW", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App..."}]}]}], "context_messages": {"before": [{"text": "What are we discussing in today's sync?", "user_id": "U098765", "ts": "123456.7777", "blocks": [{"type": "rich_text", "block_id": "0c5KQ", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "What are we discussing in today's sync?"}]}]}]}], "after": [{"text": "Woohoo! Exciting news!", "user_id": "U555930", "ts": "123456.9999", "blocks": [{"type": "rich_text", "block_id": "0P6G5", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Woohoo! Exciting news!"}]}]}]}]}}], "files": [{"uploader_user_id": "U0123456", "author_user_id": "U0123456", "author_name": "Jennifer Hynes", "team_id": "T0123456", "file_id": "F0123456", "date_created": 1733260762, "date_updated": 1733260763, "title": "Project tracker", "file_type": "application/vnd.slack-list", "permalink": "https://mycompany.slack.com/lists/T0123456/F0123456", "content": "Project tracker"}], "channels": [{"team_id": "T0123456", "creator_user_id": "U0123456", "creator_name": "Jennifer Hynes", "date_created": 1746570052, "date_updated": 1746570052, "name": "project-gizmo", "topic": "Launch date: Q4 2025", "purpose": "Discuss project-related topics on the new Gizmo app update", "permalink": "https://slack.com/archives/C123456", "is_archived": false, "channel_type": "public_channel"}]}, "response_metadata": {"next_cursor": "Q1VSUkVOVF9QQUdFOjI="}}"#).await;
+        let res = client
+            .assistant_search_context(&req)
+            .await
+            .expect("assistant.search.context");
+        assert_preserved(
+            "assistant.search.context",
+            r#"{"ok": true, "results": {"messages": [{"author_name": "Jennifer Hynes", "author_user_id": "U0123456", "team_id": "T0123456", "channel_id": "C0123456", "channel_name": "proj-gizmo", "message_ts": "123456.7890", "content": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App...", "is_author_bot": false, "permalink": "https://mycompany.slack.com/archives/C012345ABC/p123456789", "blocks": [{"type": "rich_text", "block_id": "0c2PW", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Hey team, we'll be kicking off our mobile UX revamp for the Gizmo App..."}]}]}], "context_messages": {"before": [{"text": "What are we discussing in today's sync?", "user_id": "U098765", "ts": "123456.7777", "blocks": [{"type": "rich_text", "block_id": "0c5KQ", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "What are we discussing in today's sync?"}]}]}]}], "after": [{"text": "Woohoo! Exciting news!", "user_id": "U555930", "ts": "123456.9999", "blocks": [{"type": "rich_text", "block_id": "0P6G5", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Woohoo! Exciting news!"}]}]}]}]}}], "files": [{"uploader_user_id": "U0123456", "author_user_id": "U0123456", "author_name": "Jennifer Hynes", "team_id": "T0123456", "file_id": "F0123456", "date_created": 1733260762, "date_updated": 1733260763, "title": "Project tracker", "file_type": "application/vnd.slack-list", "permalink": "https://mycompany.slack.com/lists/T0123456/F0123456", "content": "Project tracker"}], "channels": [{"team_id": "T0123456", "creator_user_id": "U0123456", "creator_name": "Jennifer Hynes", "date_created": 1746570052, "date_updated": 1746570052, "name": "project-gizmo", "topic": "Launch date: Q4 2025", "purpose": "Discuss project-related topics on the new Gizmo app update", "permalink": "https://slack.com/archives/C123456", "is_archived": false, "channel_type": "public_channel"}]}, "response_metadata": {"next_cursor": "Q1VSUkVOVF9QQUdFOjI="}}"#,
             &res,
         );
     }
@@ -3493,11 +4084,11 @@ async fn bookmarks_add() {
         .access_level("x")
         .parent_id("x");
     {
-        let (_server, client) = setup("bookmarks.add", r#"{"ok": true, "bookmark": {"id": "Bk033XFJ9BTJ", "channel_id": "C1RQ000", "title": "bookmark-1", "link": "https://google.com", "emoji": ":clap:", "icon_url": "https://www.google.com/favicon.ico", "type": "link", "entity_id": null, "date_created": 1644956055, "date_updated": 0, "rank": "g", "last_updated_by_user_id": "U0334B6G6G5", "last_updated_by_team_id": "T018DF03GHY", "shortcut_id": null, "app_id": null}}"#).await;
+        let (_server, client) = setup("bookmarks.add", r#"{"ok": true, "bookmark": {"id": "Bk033XFJ9BTJ", "parent_id": null, "channel_id": "C1RQ000", "title": "Runbooks", "link": "", "emoji": null, "icon_url": null, "type": "local_folder", "entity_id": null, "rank": "g", "date_created": 1644956055, "date_updated": 0, "last_updated_by_user_id": "U0334B6G6G5", "last_updated_by_team_id": "T018DF03GHY", "shortcut_id": "", "app_id": "", "app_action_id": ""}}"#).await;
         let res = client.bookmarks_add(&req).await.expect("bookmarks.add");
         assert_preserved(
             "bookmarks.add",
-            r#"{"ok": true, "bookmark": {"id": "Bk033XFJ9BTJ", "channel_id": "C1RQ000", "title": "bookmark-1", "link": "https://google.com", "emoji": ":clap:", "icon_url": "https://www.google.com/favicon.ico", "type": "link", "entity_id": null, "date_created": 1644956055, "date_updated": 0, "rank": "g", "last_updated_by_user_id": "U0334B6G6G5", "last_updated_by_team_id": "T018DF03GHY", "shortcut_id": null, "app_id": null}}"#,
+            r#"{"ok": true, "bookmark": {"id": "Bk033XFJ9BTJ", "parent_id": null, "channel_id": "C1RQ000", "title": "Runbooks", "link": "", "emoji": null, "icon_url": null, "type": "local_folder", "entity_id": null, "rank": "g", "date_created": 1644956055, "date_updated": 0, "last_updated_by_user_id": "U0334B6G6G5", "last_updated_by_team_id": "T018DF03GHY", "shortcut_id": "", "app_id": "", "app_action_id": ""}}"#,
             &res,
         );
     }
@@ -3526,13 +4117,15 @@ async fn bookmarks_edit() {
 #[tokio::test]
 #[allow(deprecated)]
 async fn bookmarks_list() {
-    let req = BookmarksListRequest::new().channel_id("x");
+    let req = BookmarksListRequest::new()
+        .channel_id("x")
+        .include_folders(true);
     {
-        let (_server, client) = setup("bookmarks.list", r#"{"ok": true, "bookmarks": [{"id": "Bk123ABC4DEF", "channel_id": "C1RQ000", "title": "bookmark-1", "link": "https://google.com", "emoji": ":clap:", "icon_url": "https://www.google.com/favicon.ico", "type": "link", "entity_id": null, "date_created": 1644956055, "date_updated": 0, "rank": "g", "last_updated_by_user_id": "U0123A1B1C1", "last_updated_by_team_id": "T012AB34CDE", "shortcut_id": null, "app_id": null}]}"#).await;
+        let (_server, client) = setup("bookmarks.list", r#"{"ok": true, "bookmarks": [{"id": "Bk123ABC4DEG", "parent_id": "Bk123ABC4DEF", "channel_id": "C1RQ000", "title": "Incident runbook", "link": "https://example.com/runbooks/incidents", "emoji": null, "icon_url": "https://example.com/favicon.ico", "type": "link", "entity_id": null, "rank": "U", "date_created": 1644956624, "date_updated": 0, "last_updated_by_user_id": "U0123A1B1C1", "last_updated_by_team_id": "T012AB34CDE", "shortcut_id": "", "app_id": "", "app_action_id": ""}, {"id": "Bk123ABC4DEF", "parent_id": null, "channel_id": "C1RQ000", "title": "Runbooks", "link": "", "emoji": null, "icon_url": null, "type": "local_folder", "entity_id": null, "rank": "U", "date_created": 1644956055, "date_updated": 0, "last_updated_by_user_id": "U0123A1B1C1", "last_updated_by_team_id": "T012AB34CDE", "shortcut_id": "", "app_id": "", "app_action_id": ""}]}"#).await;
         let res = client.bookmarks_list(&req).await.expect("bookmarks.list");
         assert_preserved(
             "bookmarks.list",
-            r#"{"ok": true, "bookmarks": [{"id": "Bk123ABC4DEF", "channel_id": "C1RQ000", "title": "bookmark-1", "link": "https://google.com", "emoji": ":clap:", "icon_url": "https://www.google.com/favicon.ico", "type": "link", "entity_id": null, "date_created": 1644956055, "date_updated": 0, "rank": "g", "last_updated_by_user_id": "U0123A1B1C1", "last_updated_by_team_id": "T012AB34CDE", "shortcut_id": null, "app_id": null}]}"#,
+            r#"{"ok": true, "bookmarks": [{"id": "Bk123ABC4DEG", "parent_id": "Bk123ABC4DEF", "channel_id": "C1RQ000", "title": "Incident runbook", "link": "https://example.com/runbooks/incidents", "emoji": null, "icon_url": "https://example.com/favicon.ico", "type": "link", "entity_id": null, "rank": "U", "date_created": 1644956624, "date_updated": 0, "last_updated_by_user_id": "U0123A1B1C1", "last_updated_by_team_id": "T012AB34CDE", "shortcut_id": "", "app_id": "", "app_action_id": ""}, {"id": "Bk123ABC4DEF", "parent_id": null, "channel_id": "C1RQ000", "title": "Runbooks", "link": "", "emoji": null, "icon_url": null, "type": "local_folder", "entity_id": null, "rank": "U", "date_created": 1644956055, "date_updated": 0, "last_updated_by_user_id": "U0123A1B1C1", "last_updated_by_team_id": "T012AB34CDE", "shortcut_id": "", "app_id": "", "app_action_id": ""}]}"#,
             &res,
         );
     }
@@ -3787,7 +4380,7 @@ async fn canvases_edit() {
 #[tokio::test]
 #[allow(deprecated)]
 async fn canvases_get_content() {
-    let req = CanvasesGetContentRequest::new("F1234ABCD").content_type("x");
+    let req = CanvasesGetContentRequest::new("F1234ABCD").content_type("markdown");
     {
         let (_server, client) = setup("canvases.getContent", r##"{"ok": true, "content": "# Project plan\n\n- [ ] Draft spec\n- [x] Kickoff meeting\n"}"##).await;
         let res = client
@@ -5275,14 +5868,14 @@ async fn files_remote_add() {
     .indexable_file_contents("...")
     .preview_image("...");
     {
-        let (_server, client) = setup("files.remote.add", r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#).await;
+        let (_server, client) = setup("files.remote.add", r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#).await;
         let res = client
             .files_remote_add(&req)
             .await
             .expect("files.remote.add");
         assert_preserved(
             "files.remote.add",
-            r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#,
+            r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#,
             &res,
         );
     }
@@ -5295,14 +5888,14 @@ async fn files_remote_info() {
         .external_id("123456")
         .file("F2147483862");
     {
-        let (_server, client) = setup("files.remote.info", r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#).await;
+        let (_server, client) = setup("files.remote.info", r#"{"ok": true, "file": {"id": "F0123ABC456", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F0123ABC456/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#).await;
         let res = client
             .files_remote_info(&req)
             .await
             .expect("files.remote.info");
         assert_preserved(
             "files.remote.info",
-            r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#,
+            r#"{"ok": true, "file": {"id": "F0123ABC456", "created": 1740062388, "timestamp": 1740062388, "name": "Test", "title": "Test", "mimetype": "application/vnd.slack-remote", "filetype": "remote", "pretty_type": "Remote", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": false, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F0123ABC456/test", "comments_count": 0, "is_starred": false, "shares": {}, "channels": [], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#,
             &res,
         );
     }
@@ -5395,14 +5988,14 @@ async fn files_remote_update() {
         .preview_image("...")
         .title("Danger, High Voltage!");
     {
-        let (_server, client) = setup("files.remote.update", r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740066121, "timestamp": 1740066121, "name": "Test", "title": "Test", "mimetype": "application/msword", "filetype": "doc", "pretty_type": "Word Document", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": true, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {"public": {"C03QJUTKS4C": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.886799", "channel_name": "the-test-channel", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}], "C04567YFDK6": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.650279", "channel_name": "dev-test", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}]}}, "channels": ["C12ABCDEF3G", "C12345ABCD6"], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#).await;
+        let (_server, client) = setup("files.remote.update", r#"{"ok": true, "file": {"id": "F0123ABC456", "created": 1740066121, "timestamp": 1740066121, "name": "Test", "title": "Test", "mimetype": "application/msword", "filetype": "doc", "pretty_type": "Word Document", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": true, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F0123ABC456/test", "comments_count": 0, "is_starred": false, "shares": {"public": {"C03QJUTKS4C": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.886799", "channel_name": "the-test-channel", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}], "C04567YFDK6": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.650279", "channel_name": "dev-test", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}]}}, "channels": ["C12ABCDEF3G", "C12345ABCD6"], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#).await;
         let res = client
             .files_remote_update(&req)
             .await
             .expect("files.remote.update");
         assert_preserved(
             "files.remote.update",
-            r#"{"ok": true, "file": {"id": "F08EAQ813FW", "created": 1740066121, "timestamp": 1740066121, "name": "Test", "title": "Test", "mimetype": "application/msword", "filetype": "doc", "pretty_type": "Word Document", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": true, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F08EAQ813FW/test", "comments_count": 0, "is_starred": false, "shares": {"public": {"C03QJUTKS4C": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.886799", "channel_name": "the-test-channel", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}], "C04567YFDK6": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.650279", "channel_name": "dev-test", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}]}}, "channels": ["C12ABCDEF3G", "C12345ABCD6"], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/1e8LtkvCSe_NH0UU0RyLgssmUQLT8G_3RMCGzyPWcx58/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#,
+            r#"{"ok": true, "file": {"id": "F0123ABC456", "created": 1740066121, "timestamp": 1740066121, "name": "Test", "title": "Test", "mimetype": "application/msword", "filetype": "doc", "pretty_type": "Word Document", "user": "U123A4BCDE5", "user_team": "T123A4BC5DE", "editable": false, "size": 0, "mode": "external", "is_external": true, "external_type": "app", "is_public": true, "public_url_shared": false, "display_as_bot": false, "username": "", "url_private": "https://docs.google.com/document/d/123/edit?tab=t.0", "media_display_type": "unknown", "permalink": "https://thetestenv.slack.com/files/U123A4BCDE5/F0123ABC456/test", "comments_count": 0, "is_starred": false, "shares": {"public": {"C03QJUTKS4C": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.886799", "channel_name": "the-test-channel", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}], "C04567YFDK6": [{"reply_users": [], "reply_users_count": 0, "reply_count": 0, "ts": "1740066131.650279", "channel_name": "dev-test", "team_id": "T123A4BC5DE", "share_user_id": "U123A4BCDE5", "source": "UNKNOWN"}]}}, "channels": ["C12ABCDEF3G", "C12345ABCD6"], "groups": [], "ims": [], "has_more_shares": false, "external_id": "1234", "external_url": "https://docs.google.com/document/d/123/edit?tab=t.0", "has_rich_preview": false, "file_access": "visible"}}"#,
             &res,
         );
     }
@@ -5760,14 +6353,14 @@ async fn oauth_v2_user_access() {
         .refresh_token("xoxe-EXAMPLE")
         .assertion("eyJhbGciOiJSUzI1NiIsInR…");
     {
-        let (_server, client) = setup("oauth.v2.user.access", r#"{"ok": true, "access_token": "xoxp-EXAMPLE...", "token_type": "user", "id_token": "eyJhbGciOiJSUzI1Ni...", "authed_user": {"id": "U12345", "scope": "openid,email,profile"}, "team": {"id": "T012345"}}"#).await;
+        let (_server, client) = setup("oauth.v2.user.access", r#"{"ok": true, "access_token": "xoxp-EXAMPLE...", "token_type": "Bearer", "scope": "users:read", "user_id": "U12345", "app_id": "A12345", "team": {"id": "T012345", "name": "Example Workspace"}, "enterprise": null, "is_enterprise_install": false}"#).await;
         let res = client
             .oauth_v2_user_access(&req)
             .await
             .expect("oauth.v2.user.access");
         assert_preserved(
             "oauth.v2.user.access",
-            r#"{"ok": true, "access_token": "xoxp-EXAMPLE...", "token_type": "user", "id_token": "eyJhbGciOiJSUzI1Ni...", "authed_user": {"id": "U12345", "scope": "openid,email,profile"}, "team": {"id": "T012345"}}"#,
+            r#"{"ok": true, "access_token": "xoxp-EXAMPLE...", "token_type": "Bearer", "scope": "users:read", "user_id": "U12345", "app_id": "A12345", "team": {"id": "T012345", "name": "Example Workspace"}, "enterprise": null, "is_enterprise_install": false}"#,
             &res,
         );
     }
@@ -6163,6 +6756,38 @@ async fn slack_lists_access_delete() {
             .expect("slackLists.access.delete");
         assert_preserved("slackLists.access.delete", r#"{"ok": true}"#, &res);
     }
+    {
+        let (_server, client) = setup(
+            "slackLists.access.delete",
+            r#"{"ok": true, "failed_to_update_channel_ids": ["C12345678"]}"#,
+        )
+        .await;
+        let res = client
+            .slack_lists_access_delete(&req)
+            .await
+            .expect("slackLists.access.delete");
+        assert_preserved(
+            "slackLists.access.delete",
+            r#"{"ok": true, "failed_to_update_channel_ids": ["C12345678"]}"#,
+            &res,
+        );
+    }
+    {
+        let (_server, client) = setup(
+            "slackLists.access.delete",
+            r#"{"ok": true, "failed_to_update_user_ids": ["U12345678"]}"#,
+        )
+        .await;
+        let res = client
+            .slack_lists_access_delete(&req)
+            .await
+            .expect("slackLists.access.delete");
+        assert_preserved(
+            "slackLists.access.delete",
+            r#"{"ok": true, "failed_to_update_user_ids": ["U12345678"]}"#,
+            &res,
+        );
+    }
 }
 
 #[tokio::test]
@@ -6300,7 +6925,8 @@ async fn slack_lists_download_get() {
     let req = SlackListsDownloadGetRequest::new("F1234567", "Le48SKT566")
         .format("x")
         .include_threads(true)
-        .include_attachments(true);
+        .include_attachments(true)
+        .include_archived(true);
     {
         let (_server, client) = setup("slackLists.download.get", r#"{"ok": true, "status": "COMPLETED", "download_url": "https://files.com/files-pri/1234567890-F12345678/csv/list?origin_team=T1234567890"}"#).await;
         let res = client
@@ -6408,6 +7034,42 @@ async fn slack_lists_items_create() {
             &res,
         );
     }
+    {
+        let (_server, client) = setup("slackLists.items.create", r#"{"ok": true, "item": {"id": "Rec11111111", "list_id": "F1234ABCD", "date_created": 1704067200, "created_by": "U1234567", "updated_by": "U1234567", "updated_timestamp": "1704067200", "parent_record_id": "Rec12345678", "fields": [{"key": "priority", "column_id": "Col10000000", "value": "OptHIGH123", "select": ["OptHIGH123"]}, {"key": "completed", "column_id": "Col10000001", "value": false, "checkbox": false}, {"key": "created_time", "column_id": "Col10000002", "value": 1704067200, "timestamp": [1704067200]}]}}"#).await;
+        let res = client
+            .slack_lists_items_create(&req)
+            .await
+            .expect("slackLists.items.create");
+        assert_preserved(
+            "slackLists.items.create",
+            r#"{"ok": true, "item": {"id": "Rec11111111", "list_id": "F1234ABCD", "date_created": 1704067200, "created_by": "U1234567", "updated_by": "U1234567", "updated_timestamp": "1704067200", "parent_record_id": "Rec12345678", "fields": [{"key": "priority", "column_id": "Col10000000", "value": "OptHIGH123", "select": ["OptHIGH123"]}, {"key": "completed", "column_id": "Col10000001", "value": false, "checkbox": false}, {"key": "created_time", "column_id": "Col10000002", "value": 1704067200, "timestamp": [1704067200]}]}}"#,
+            &res,
+        );
+    }
+    {
+        let (_server, client) = setup("slackLists.items.create", r#"{"ok": true, "item": {"id": "Rec87654321", "list_id": "F1234ABCD", "date_created": 1704067200, "created_by": "U1234567", "updated_by": "U1234567", "updated_timestamp": "1704067200", "fields": [{"key": "assignee1", "column_id": "Col01", "value": "U1234567", "user": ["U1234567"]}, {"key": "due_date", "column_id": "Col02", "value": "2024-12-31", "date": ["2024-12-31"]}, {"key": "phone_number", "column_id": "Col03", "value": "+1-555-123-4567", "phone": ["+1-555-123-4567"]}, {"key": "attachment1", "column_id": "Col04", "value": "F1234567890", "attachment": ["F1234567890"]}, {"key": "description", "column_id": "Col05", "value": "[{\"type\":\"rich_text\",\"block_id\":\"def456\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Project description\"}]}]}]", "text": "Project description", "rich_text": [{"type": "rich_text", "block_id": "def456", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Project description"}]}]}]}, {"key": "rating", "column_id": "Col06", "value": 4, "rating": [4]}, {"key": "assignee2", "column_id": "Col07", "value": "U2345678", "user": ["U2345678"]}, {"key": "attachment2", "column_id": "Col08", "value": "F2345678901", "attachment": ["F2345678901"]}, {"key": "notes", "column_id": "Col09", "value": "[{\"type\":\"rich_text\",\"block_id\":\"ghi789\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Additional notes\"}]}]}]", "text": "Additional notes", "rich_text": [{"type": "rich_text", "block_id": "ghi789", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Additional notes"}]}]}]}, {"key": "reviewer", "column_id": "Col10", "value": "U3456789", "user": ["U3456789"]}, {"key": "reference_link", "column_id": "Col11", "value": "{\"originalUrl\":\"https:\\/\\/example.com\",\"attachment\":{\"https:\\/\\/example.com\":{\"fallback\":\"Example Website\",\"from_url\":\"https:\\/\\/example.com\\/\",\"service_name\":\"example.com\",\"service_icon\":\"https:\\/\\/example.com\\/favicon.ico\",\"title\":\"Example Website\",\"title_link\":\"https:\\/\\/example.com\\/\",\"text\":\"This is an example website for demonstration purposes.\",\"id\":1,\"original_url\":\"https:\\/\\/example.com\"}},\"displayAsUrl\":false,\"displayName\":\"Example Website\"}", "link": [{"originalUrl": "https://example.com", "attachment": {"https://example.com": {"fallback": "Example Website", "from_url": "https://example.com/", "service_name": "example.com", "service_icon": "https://example.com/favicon.ico", "title": "Example Website", "title_link": "https://example.com/", "text": "This is an example website for demonstration purposes.", "id": 1, "original_url": "https://example.com"}}, "displayAsUrl": false, "displayName": "Example Website"}]}, {"key": "contact_email", "column_id": "Col12", "value": "contact@example.com", "email": ["contact@example.com"]}, {"key": "related_message", "column_id": "Col13", "value": "https://yourteam.slack.com/archives/C1234567890/p1234567890123456", "message": [{"value": "https://yourteam.slack.com/archives/C1234567890/p1234567890123456", "channel_id": "C1234567890", "ts": "1234567890.123456"}]}, {"key": "completed", "column_id": "Col14", "value": true, "checkbox": true}, {"key": "budget", "column_id": "Col15", "value": 5000, "number": [5000]}, {"key": "priority", "column_id": "Col16", "value": "OptHIGH123", "select": ["OptHIGH123"]}, {"key": "approved", "column_id": "Col17", "value": false, "checkbox": false}, {"key": "created_time", "column_id": "Col18", "value": 1704067200, "timestamp": [1704067200]}]}}"#).await;
+        let res = client
+            .slack_lists_items_create(&req)
+            .await
+            .expect("slackLists.items.create");
+        assert_preserved(
+            "slackLists.items.create",
+            r#"{"ok": true, "item": {"id": "Rec87654321", "list_id": "F1234ABCD", "date_created": 1704067200, "created_by": "U1234567", "updated_by": "U1234567", "updated_timestamp": "1704067200", "fields": [{"key": "assignee1", "column_id": "Col01", "value": "U1234567", "user": ["U1234567"]}, {"key": "due_date", "column_id": "Col02", "value": "2024-12-31", "date": ["2024-12-31"]}, {"key": "phone_number", "column_id": "Col03", "value": "+1-555-123-4567", "phone": ["+1-555-123-4567"]}, {"key": "attachment1", "column_id": "Col04", "value": "F1234567890", "attachment": ["F1234567890"]}, {"key": "description", "column_id": "Col05", "value": "[{\"type\":\"rich_text\",\"block_id\":\"def456\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Project description\"}]}]}]", "text": "Project description", "rich_text": [{"type": "rich_text", "block_id": "def456", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Project description"}]}]}]}, {"key": "rating", "column_id": "Col06", "value": 4, "rating": [4]}, {"key": "assignee2", "column_id": "Col07", "value": "U2345678", "user": ["U2345678"]}, {"key": "attachment2", "column_id": "Col08", "value": "F2345678901", "attachment": ["F2345678901"]}, {"key": "notes", "column_id": "Col09", "value": "[{\"type\":\"rich_text\",\"block_id\":\"ghi789\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Additional notes\"}]}]}]", "text": "Additional notes", "rich_text": [{"type": "rich_text", "block_id": "ghi789", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Additional notes"}]}]}]}, {"key": "reviewer", "column_id": "Col10", "value": "U3456789", "user": ["U3456789"]}, {"key": "reference_link", "column_id": "Col11", "value": "{\"originalUrl\":\"https:\\/\\/example.com\",\"attachment\":{\"https:\\/\\/example.com\":{\"fallback\":\"Example Website\",\"from_url\":\"https:\\/\\/example.com\\/\",\"service_name\":\"example.com\",\"service_icon\":\"https:\\/\\/example.com\\/favicon.ico\",\"title\":\"Example Website\",\"title_link\":\"https:\\/\\/example.com\\/\",\"text\":\"This is an example website for demonstration purposes.\",\"id\":1,\"original_url\":\"https:\\/\\/example.com\"}},\"displayAsUrl\":false,\"displayName\":\"Example Website\"}", "link": [{"originalUrl": "https://example.com", "attachment": {"https://example.com": {"fallback": "Example Website", "from_url": "https://example.com/", "service_name": "example.com", "service_icon": "https://example.com/favicon.ico", "title": "Example Website", "title_link": "https://example.com/", "text": "This is an example website for demonstration purposes.", "id": 1, "original_url": "https://example.com"}}, "displayAsUrl": false, "displayName": "Example Website"}]}, {"key": "contact_email", "column_id": "Col12", "value": "contact@example.com", "email": ["contact@example.com"]}, {"key": "related_message", "column_id": "Col13", "value": "https://yourteam.slack.com/archives/C1234567890/p1234567890123456", "message": [{"value": "https://yourteam.slack.com/archives/C1234567890/p1234567890123456", "channel_id": "C1234567890", "ts": "1234567890.123456"}]}, {"key": "completed", "column_id": "Col14", "value": true, "checkbox": true}, {"key": "budget", "column_id": "Col15", "value": 5000, "number": [5000]}, {"key": "priority", "column_id": "Col16", "value": "OptHIGH123", "select": ["OptHIGH123"]}, {"key": "approved", "column_id": "Col17", "value": false, "checkbox": false}, {"key": "created_time", "column_id": "Col18", "value": 1704067200, "timestamp": [1704067200]}]}}"#,
+            &res,
+        );
+    }
+    {
+        let (_server, client) = setup("slackLists.items.create", r#"{"ok": true, "item": {"id": "Rec99999999", "list_id": "F1234ABCD", "date_created": 1704067200, "created_by": "U1234567", "updated_by": "U1234567", "updated_timestamp": "1704067200", "fields": [{"key": "title", "column_id": "Col10000000", "value": "[{\"type\":\"rich_text\",\"block_id\":\"xyz789\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Copy of original task\"}]}]}]", "text": "Copy of original task", "rich_text": [{"type": "rich_text", "block_id": "xyz789", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Copy of original task"}]}]}]}, {"key": "assignee", "column_id": "Col10000001", "value": "U1234567", "user": ["U1234567"]}, {"key": "priority", "column_id": "Col10000002", "value": "Opt456", "select": ["Opt456"]}]}}"#).await;
+        let res = client
+            .slack_lists_items_create(&req)
+            .await
+            .expect("slackLists.items.create");
+        assert_preserved(
+            "slackLists.items.create",
+            r#"{"ok": true, "item": {"id": "Rec99999999", "list_id": "F1234ABCD", "date_created": 1704067200, "created_by": "U1234567", "updated_by": "U1234567", "updated_timestamp": "1704067200", "fields": [{"key": "title", "column_id": "Col10000000", "value": "[{\"type\":\"rich_text\",\"block_id\":\"xyz789\",\"elements\":[{\"type\":\"rich_text_section\",\"elements\":[{\"type\":\"text\",\"text\":\"Copy of original task\"}]}]}]", "text": "Copy of original task", "rich_text": [{"type": "rich_text", "block_id": "xyz789", "elements": [{"type": "rich_text_section", "elements": [{"type": "text", "text": "Copy of original task"}]}]}]}, {"key": "assignee", "column_id": "Col10000001", "value": "U1234567", "user": ["U1234567"]}, {"key": "priority", "column_id": "Col10000002", "value": "Opt456", "select": ["Opt456"]}]}}"#,
+            &res,
+        );
+    }
 }
 
 #[tokio::test]
@@ -6481,7 +7143,8 @@ async fn slack_lists_items_list() {
             "bGlzdF9pZDoxMjIxNzk3NzMyNDgzO2lkOjEyNzAxMjMxNTEzOTQ7ZGF0ZV9jcmVhdGVkOjE3NTE1NTkyMTU=",
         )
         .archived(true)
-        .include_list(true);
+        .include_list(true)
+        .view_id("View0123ABCD");
     let mut next = req.clone();
     next.set_cursor("c2".into());
     assert_eq!(next.cursor.as_deref(), Some("c2"));
@@ -6566,6 +7229,312 @@ async fn slack_lists_update() {
             .await
             .expect("slackLists.update");
         assert_preserved("slackLists.update", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_create() {
+    let req = SlackbotSkillSetsCreateRequest::new("x").description("x");
+    {
+        let (_server, client) = setup("slackbot.skillSets.create", r#"{"ok": true, "skill_set": {"id": "F0123ABC456", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls and following up on deals.", "access": "owner", "is_in_library": true, "skill_count": 0, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790000000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABC456"}}"#).await;
+        let res = client
+            .slackbot_skill_sets_create(&req)
+            .await
+            .expect("slackbot.skillSets.create");
+        assert_preserved(
+            "slackbot.skillSets.create",
+            r#"{"ok": true, "skill_set": {"id": "F0123ABC456", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls and following up on deals.", "access": "owner", "is_in_library": true, "skill_count": 0, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790000000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABC456"}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_delete() {
+    let req = SlackbotSkillSetsDeleteRequest::new("x");
+    {
+        let (_server, client) = setup("slackbot.skillSets.delete", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skill_sets_delete(&req)
+            .await
+            .expect("slackbot.skillSets.delete");
+        assert_preserved("slackbot.skillSets.delete", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_info() {
+    let req = SlackbotSkillSetsInfoRequest::new("x");
+    {
+        let (_server, client) = setup("slackbot.skillSets.info", r#"{"ok": true, "skill_set": {"id": "F0789IJKL", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls and following up on deals.", "access": "write", "is_in_library": true, "skill_count": 2, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"}, "items": [{"skill_id": "F0123ABCD", "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Call prep", "name": null, "description": "Summarizes recent conversations with a customer before a call.", "category": "sales", "example_prompt": "Use {skill} to prep for my call with Acme", "instructions": null, "visibility": "anyone_can_view", "is_official": true, "access": "read", "mcp_servers": [], "usage_count": 920, "library_count": 140, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}, {"skill_id": "F0456EFGH", "skill": null}]}"#).await;
+        let res = client
+            .slackbot_skill_sets_info(&req)
+            .await
+            .expect("slackbot.skillSets.info");
+        assert_preserved(
+            "slackbot.skillSets.info",
+            r#"{"ok": true, "skill_set": {"id": "F0789IJKL", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls and following up on deals.", "access": "write", "is_in_library": true, "skill_count": 2, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"}, "items": [{"skill_id": "F0123ABCD", "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Call prep", "name": null, "description": "Summarizes recent conversations with a customer before a call.", "category": "sales", "example_prompt": "Use {skill} to prep for my call with Acme", "instructions": null, "visibility": "anyone_can_view", "is_official": true, "access": "read", "mcp_servers": [], "usage_count": 920, "library_count": 140, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}, {"skill_id": "F0456EFGH", "skill": null}]}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_items_add() {
+    let req = SlackbotSkillSetsItemsAddRequest::new("x", vec!["A1".to_string(), "A2".to_string()]);
+    {
+        let (_server, client) = setup("slackbot.skillSets.items.add", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skill_sets_items_add(&req)
+            .await
+            .expect("slackbot.skillSets.items.add");
+        assert_preserved("slackbot.skillSets.items.add", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_items_remove() {
+    let req =
+        SlackbotSkillSetsItemsRemoveRequest::new("x", vec!["A1".to_string(), "A2".to_string()]);
+    {
+        let (_server, client) = setup("slackbot.skillSets.items.remove", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skill_sets_items_remove(&req)
+            .await
+            .expect("slackbot.skillSets.items.remove");
+        assert_preserved("slackbot.skillSets.items.remove", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_library_add() {
+    let req = SlackbotSkillSetsLibraryAddRequest::new("x");
+    {
+        let (_server, client) = setup("slackbot.skillSets.library.add", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skill_sets_library_add(&req)
+            .await
+            .expect("slackbot.skillSets.library.add");
+        assert_preserved("slackbot.skillSets.library.add", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_library_remove() {
+    let req = SlackbotSkillSetsLibraryRemoveRequest::new("x");
+    {
+        let (_server, client) = setup("slackbot.skillSets.library.remove", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skill_sets_library_remove(&req)
+            .await
+            .expect("slackbot.skillSets.library.remove");
+        assert_preserved("slackbot.skillSets.library.remove", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_list() {
+    let req = SlackbotSkillSetsListRequest::new()
+        .filter("x")
+        .cursor("x")
+        .limit(1);
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(SlackbotSkillSetsListResponse::default().next_cursor(), None);
+    let page = SlackbotSkillSetsListResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("slackbot.skillSets.list", r#"{"ok": true, "skill_sets": [{"id": "F0789IJKL", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls and following up on deals.", "access": "write", "is_in_library": true, "skill_count": 2, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"}], "response_metadata": {"next_cursor": "dGVhbTpDMDYxRkE1UEI="}}"#).await;
+        let res = client
+            .slackbot_skill_sets_list(&req)
+            .await
+            .expect("slackbot.skillSets.list");
+        assert_preserved(
+            "slackbot.skillSets.list",
+            r#"{"ok": true, "skill_sets": [{"id": "F0789IJKL", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls and following up on deals.", "access": "write", "is_in_library": true, "skill_count": 2, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"}], "response_metadata": {"next_cursor": "dGVhbTpDMDYxRkE1UEI="}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skill_sets_update() {
+    let req = SlackbotSkillSetsUpdateRequest::new("x")
+        .display_name("x")
+        .description("x");
+    {
+        let (_server, client) = setup("slackbot.skillSets.update", r#"{"ok": true, "skill_set": {"id": "F0789IJKL", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls, writing proposals, and following up on deals.", "access": "write", "is_in_library": true, "skill_count": 2, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"}}"#).await;
+        let res = client
+            .slackbot_skill_sets_update(&req)
+            .await
+            .expect("slackbot.skillSets.update");
+        assert_preserved(
+            "slackbot.skillSets.update",
+            r#"{"ok": true, "skill_set": {"id": "F0789IJKL", "display_name": "Sales toolkit", "description": "Skills for preparing customer calls, writing proposals, and following up on deals.", "access": "write", "is_in_library": true, "skill_count": 2, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0789IJKL"}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skills_create() {
+    let req = SlackbotSkillsCreateRequest::new("x")
+        .instructions("x")
+        .canvas_id("x")
+        .description("x")
+        .category("x")
+        .example_prompt("x")
+        .mcp_servers(vec![serde_json::json!({"k": "v"})])
+        .custom_category_id("x");
+    {
+        let (_server, client) = setup("slackbot.skills.create", r#"{"ok": true, "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": null, "visibility": "invite_only", "is_official": false, "access": "owner", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}"#).await;
+        let res = client
+            .slackbot_skills_create(&req)
+            .await
+            .expect("slackbot.skills.create");
+        assert_preserved(
+            "slackbot.skills.create",
+            r#"{"ok": true, "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": null, "visibility": "invite_only", "is_official": false, "access": "owner", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skills_delete() {
+    let req = SlackbotSkillsDeleteRequest::new("x");
+    {
+        let (_server, client) = setup("slackbot.skills.delete", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skills_delete(&req)
+            .await
+            .expect("slackbot.skills.delete");
+        assert_preserved("slackbot.skills.delete", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skills_info() {
+    let req = SlackbotSkillsInfoRequest::new("x");
+    {
+        let (_server, client) = setup("slackbot.skills.info", r##"{"ok": true, "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": "# Purpose\nSuggest the three most important things to work on today.", "visibility": "anyone_can_view", "is_official": true, "access": "write", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}"##).await;
+        let res = client
+            .slackbot_skills_info(&req)
+            .await
+            .expect("slackbot.skills.info");
+        assert_preserved(
+            "slackbot.skills.info",
+            r##"{"ok": true, "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": "# Purpose\nSuggest the three most important things to work on today.", "visibility": "anyone_can_view", "is_official": true, "access": "write", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}"##,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skills_library_add() {
+    let req = SlackbotSkillsLibraryAddRequest::new("x").app_id("x");
+    {
+        let (_server, client) = setup("slackbot.skills.library.add", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skills_library_add(&req)
+            .await
+            .expect("slackbot.skills.library.add");
+        assert_preserved("slackbot.skills.library.add", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skills_library_remove() {
+    let req = SlackbotSkillsLibraryRemoveRequest::new("x").app_id("x");
+    {
+        let (_server, client) = setup("slackbot.skills.library.remove", r#"{"ok": true}"#).await;
+        let res = client
+            .slackbot_skills_library_remove(&req)
+            .await
+            .expect("slackbot.skills.library.remove");
+        assert_preserved("slackbot.skills.library.remove", r#"{"ok": true}"#, &res);
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skills_list() {
+    let req = SlackbotSkillsListRequest::new()
+        .filter("x")
+        .category("x")
+        .cursor("x")
+        .limit(1)
+        .custom_category_id("x")
+        .app_id("x");
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(SlackbotSkillsListResponse::default().next_cursor(), None);
+    let page = SlackbotSkillsListResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("slackbot.skills.list", r#"{"ok": true, "skills": [{"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": null, "visibility": "anyone_can_view", "is_official": true, "access": "write", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}], "response_metadata": {"next_cursor": "dGVhbTpDMDYxRkE1UEI="}}"#).await;
+        let res = client
+            .slackbot_skills_list(&req)
+            .await
+            .expect("slackbot.skills.list");
+        assert_preserved(
+            "slackbot.skills.list",
+            r#"{"ok": true, "skills": [{"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": null, "visibility": "anyone_can_view", "is_official": true, "access": "write", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}], "response_metadata": {"next_cursor": "dGVhbTpDMDYxRkE1UEI="}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn slackbot_skills_update() {
+    let req = SlackbotSkillsUpdateRequest::new("x")
+        .display_name("x")
+        .instructions("x")
+        .description("x")
+        .category("x")
+        .example_prompt("x")
+        .mcp_servers(vec![serde_json::json!({"k": "v"})])
+        .custom_category_id("x");
+    {
+        let (_server, client) = setup("slackbot.skills.update", r#"{"ok": true, "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": null, "visibility": "anyone_can_view", "is_official": true, "access": "write", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}"#).await;
+        let res = client
+            .slackbot_skills_update(&req)
+            .await
+            .expect("slackbot.skills.update");
+        assert_preserved(
+            "slackbot.skills.update",
+            r#"{"ok": true, "skill": {"id": "F0123ABCD", "type": "canvas", "display_name": "Daily priorities", "name": null, "description": "Reviews information from Slack and your calendar to suggest priorities for the day.", "category": "productivity", "example_prompt": "Run {skill} for today", "instructions": null, "visibility": "anyone_can_view", "is_official": true, "access": "write", "mcp_servers": [{"service_type": "app", "app_id": "A0123ABCD", "server_id": "Amcp0456EFGH", "display_name": "Google Calendar", "is_available": true}], "usage_count": 1840, "library_count": 312, "creator_id": "U0123ABCD", "date_created": 1790000000, "date_updated": 1790100000, "permalink": "https://example.slack.com/docs/T0123ABCD/F0123ABCD"}}"#,
+            &res,
+        );
     }
 }
 
@@ -6769,13 +7738,25 @@ async fn team_external_teams_list() {
 #[tokio::test]
 #[allow(deprecated)]
 async fn team_info() {
-    let req = TeamInfoRequest::new().domain("x").team("x");
+    let req = TeamInfoRequest::new()
+        .domain("x")
+        .team("x")
+        .include_slackbot_availability(true);
     {
         let (_server, client) = setup("team.info", r#"{"ok": true, "team": {"id": "T12345", "name": "My Team", "domain": "example", "email_domain": "example.com", "icon": {"image_34": "https://...", "image_44": "https://...", "image_68": "https://...", "image_88": "https://...", "image_102": "https://...", "image_132": "https://...", "image_default": true}, "enterprise_id": "E1234A12AB", "enterprise_name": "Umbrella Corporation"}}"#).await;
         let res = client.team_info(&req).await.expect("team.info");
         assert_preserved(
             "team.info",
             r#"{"ok": true, "team": {"id": "T12345", "name": "My Team", "domain": "example", "email_domain": "example.com", "icon": {"image_34": "https://...", "image_44": "https://...", "image_68": "https://...", "image_88": "https://...", "image_102": "https://...", "image_132": "https://...", "image_default": true}, "enterprise_id": "E1234A12AB", "enterprise_name": "Umbrella Corporation"}}"#,
+            &res,
+        );
+    }
+    {
+        let (_server, client) = setup("team.info", r#"{"ok": true, "team": {"id": "T123ABC456", "name": "Example workspace", "domain": "example", "slackbot_availability": "available"}}"#).await;
+        let res = client.team_info(&req).await.expect("team.info");
+        assert_preserved(
+            "team.info",
+            r#"{"ok": true, "team": {"id": "T123ABC456", "name": "Example workspace", "domain": "example", "slackbot_availability": "available"}}"#,
             &res,
         );
     }
@@ -6845,6 +7826,76 @@ async fn team_profile_get() {
         assert_preserved(
             "team.profile.get",
             r#"{"ok": true, "profile": {"fields": [{"id": "111111ABC", "ordering": 0, "label": "Phone extension", "hint": "Enter the extension to reach your desk", "type": "text", "possible_values": null, "options": {"is_scim": true, "is_protected": true}, "is_hidden": false, "section_id": "123ABC"}, {"id": "222222ABC", "ordering": 1, "label": "Date of birth", "hint": "When you were born", "type": "date", "possible_values": null, "options": {"is_scim": true, "is_protected": true}, "is_hidden": true, "section_id": "123ABC"}, {"id": "333333ABC", "ordering": 2, "label": "House", "hint": "Put on the sorting hat", "type": "options_list", "possible_values": ["Gryffindor", "Hufflepuff", "Ravenclaw", "Slytherin"], "options": {"is_scim": false, "is_protected": false}, "is_hidden": false, "section_id": "456DEF"}], "sections": [{"id": "123ABC", "team_id": "T123456", "section_type": "contact", "label": "Contact Information", "order": 1, "is_hidden": true}, {"id": "456DEF", "team_id": "T123456", "section_type": "custom", "label": "About Me", "order": 2, "is_hidden": true}]}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn todos_create() {
+    let req = TodosCreateRequest::new()
+        .title("x")
+        .date_due(1)
+        .channel_id("x")
+        .message_ts("1752969600.000200");
+    {
+        let (_server, client) = setup("todos.create", r#"{"ok": true, "todo": {"id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyOTY5NjAwLjAwMDIwMDo", "title": "Can we sync on the Q3 planning thread tomorrow?", "status": "pending", "date_created": 1753056000, "date_due": 1753142400, "source_type": "message", "channel_id": "C0123456789", "message_ts": "1752969600.000200", "permalink": "https://example.slack.com/archives/C0123456789/p1752969600000200"}}"#).await;
+        let res = client.todos_create(&req).await.expect("todos.create");
+        assert_preserved(
+            "todos.create",
+            r#"{"ok": true, "todo": {"id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyOTY5NjAwLjAwMDIwMDo", "title": "Can we sync on the Q3 planning thread tomorrow?", "status": "pending", "date_created": 1753056000, "date_due": 1753142400, "source_type": "message", "channel_id": "C0123456789", "message_ts": "1752969600.000200", "permalink": "https://example.slack.com/archives/C0123456789/p1752969600000200"}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn todos_list() {
+    let req = TodosListRequest::new()
+        .status("x")
+        .sort_by("x")
+        .sort_direction("x")
+        .limit(1)
+        .cursor("dXNlcjpVMDYxTkZUVDI=");
+    let mut next = req.clone();
+    next.set_cursor("c2".into());
+    assert_eq!(next.cursor.as_deref(), Some("c2"));
+    assert_eq!(TodosListResponse::default().next_cursor(), None);
+    let page = TodosListResponse {
+        response_metadata: Some(ResponseMetadata {
+            next_cursor: Some("n".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    assert_eq!(page.next_cursor(), Some("n"));
+    {
+        let (_server, client) = setup("todos.list", r#"{"ok": true, "todos": [{"id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo", "title": "Review the gizmo launch doc", "status": "pending", "date_created": 1752900000, "date_due": 1753056000, "source_type": "message", "channel_id": "C0123456789", "message_ts": "1752899999.000100", "permalink": "https://example.slack.com/archives/C0123456789/p1752899999000100"}, {"id": "bWFudWFsOlRkMDlBQkNERUY", "title": "Book travel for the offsite", "status": "pending", "date_created": 1752812400, "source_type": "manual"}], "response_metadata": {"next_cursor": ""}}"#).await;
+        let res = client.todos_list(&req).await.expect("todos.list");
+        assert_preserved(
+            "todos.list",
+            r#"{"ok": true, "todos": [{"id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo", "title": "Review the gizmo launch doc", "status": "pending", "date_created": 1752900000, "date_due": 1753056000, "source_type": "message", "channel_id": "C0123456789", "message_ts": "1752899999.000100", "permalink": "https://example.slack.com/archives/C0123456789/p1752899999000100"}, {"id": "bWFudWFsOlRkMDlBQkNERUY", "title": "Book travel for the offsite", "status": "pending", "date_created": 1752812400, "source_type": "manual"}], "response_metadata": {"next_cursor": ""}}"#,
+            &res,
+        );
+    }
+}
+
+#[tokio::test]
+#[allow(deprecated)]
+async fn todos_update() {
+    let req = TodosUpdateRequest::new("bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo")
+        .status("x")
+        .title("x")
+        .date_due(1)
+        .date_snoozed_until(1);
+    {
+        let (_server, client) = setup("todos.update", r#"{"ok": true, "todo": {"id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo", "title": "Review the gizmo launch doc", "status": "completed", "date_created": 1752900000, "date_due": 1753056000, "date_completed": 1753060000, "source_type": "message", "channel_id": "C0123456789", "message_ts": "1752899999.000100", "permalink": "https://example.slack.com/archives/C0123456789/p1752899999000100"}}"#).await;
+        let res = client.todos_update(&req).await.expect("todos.update");
+        assert_preserved(
+            "todos.update",
+            r#"{"ok": true, "todo": {"id": "bWVzc2FnZTpDMDEyMzQ1Njc4OToxNzUyODk5OTk5LjAwMDEwMDo", "title": "Review the gizmo launch doc", "status": "completed", "date_created": 1752900000, "date_due": 1753056000, "date_completed": 1753060000, "source_type": "message", "channel_id": "C0123456789", "message_ts": "1752899999.000100", "permalink": "https://example.slack.com/archives/C0123456789/p1752899999000100"}}"#,
             &res,
         );
     }

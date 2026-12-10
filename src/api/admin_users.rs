@@ -8,6 +8,120 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
+/// Arguments for the Slack Web API method [`admin.users.access.pause`](https://docs.slack.dev/reference/methods/admin.users.access.pause): Pause access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.
+///
+/// Send it with [`SlackClient::admin_users_access_pause`].
+#[doc(alias = "admin.users.access.pause")]
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
+pub struct AdminUsersAccessPauseRequest {
+    /// IDs of frontline members in the authenticated organization. Valid users are queued; rejected IDs are returned in invalid\_users.
+    pub user_ids: Vec<String>,
+    /// Optional explanation for the access change.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+impl AdminUsersAccessPauseRequest {
+    pub fn new(user_ids: Vec<String>) -> Self {
+        Self {
+            user_ids,
+            reason: None,
+        }
+    }
+
+    pub fn reason(mut self, reason: impl Into<String>) -> Self {
+        self.reason = Some(reason.into());
+        self
+    }
+}
+
+impl SlackApiMethod for AdminUsersAccessPauseRequest {
+    const METHOD: &'static str = "admin.users.access.pause";
+    type Response = AdminUsersAccessPauseResponse;
+}
+
+/// Successful response of the Slack Web API method [`admin.users.access.pause`](https://docs.slack.dev/reference/methods/admin.users.access.pause).
+#[doc(alias = "admin.users.access.pause")]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AdminUsersAccessPauseResponse {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub invalid_users: Vec<serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_object",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub response_metadata: Option<ResponseMetadata>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub warning: Option<String>,
+}
+
+/// Arguments for the Slack Web API method [`admin.users.access.resume`](https://docs.slack.dev/reference/methods/admin.users.access.resume): Resume access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.
+///
+/// Send it with [`SlackClient::admin_users_access_resume`].
+#[doc(alias = "admin.users.access.resume")]
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
+pub struct AdminUsersAccessResumeRequest {
+    /// IDs of frontline members in the authenticated organization. Valid users are queued; rejected IDs are returned in invalid\_users.
+    pub user_ids: Vec<String>,
+    /// Optional explanation for the access change.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+impl AdminUsersAccessResumeRequest {
+    pub fn new(user_ids: Vec<String>) -> Self {
+        Self {
+            user_ids,
+            reason: None,
+        }
+    }
+
+    pub fn reason(mut self, reason: impl Into<String>) -> Self {
+        self.reason = Some(reason.into());
+        self
+    }
+}
+
+impl SlackApiMethod for AdminUsersAccessResumeRequest {
+    const METHOD: &'static str = "admin.users.access.resume";
+    type Response = AdminUsersAccessResumeResponse;
+}
+
+/// Successful response of the Slack Web API method [`admin.users.access.resume`](https://docs.slack.dev/reference/methods/admin.users.access.resume).
+#[doc(alias = "admin.users.access.resume")]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AdminUsersAccessResumeResponse {
+    #[serde(
+        default,
+        deserialize_with = "crate::de::vec",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub invalid_users: Vec<serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_object",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub response_metadata: Option<ResponseMetadata>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub warning: Option<String>,
+}
+
 /// Arguments for the Slack Web API method [`admin.users.assign`](https://docs.slack.dev/reference/methods/admin.users.assign): Add an Enterprise user to a workspace.
 ///
 /// Send it with [`SlackClient::admin_users_assign`].
@@ -66,6 +180,51 @@ impl SlackApiMethod for AdminUsersAssignRequest {
 #[doc(alias = "admin.users.assign")]
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AdminUsersAssignResponse {
+    /// Fields returned by Slack. This method has no documented response example.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_object",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub response_metadata: Option<ResponseMetadata>,
+    #[serde(
+        default,
+        deserialize_with = "crate::de::opt_string",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub warning: Option<String>,
+}
+
+/// Arguments for the Slack Web API method [`admin.users.deactivate`](https://docs.slack.dev/reference/methods/admin.users.deactivate): Deactivate a user from an enterprise organization and all its workspaces.
+///
+/// Send it with [`SlackClient::admin_users_deactivate`].
+#[doc(alias = "admin.users.deactivate")]
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[non_exhaustive]
+pub struct AdminUsersDeactivateRequest {
+    /// The ID of the user to deactivate.
+    pub user_id: String,
+}
+
+impl AdminUsersDeactivateRequest {
+    pub fn new(user_id: impl Into<String>) -> Self {
+        Self {
+            user_id: user_id.into(),
+        }
+    }
+}
+
+impl SlackApiMethod for AdminUsersDeactivateRequest {
+    const METHOD: &'static str = "admin.users.deactivate";
+    type Response = AdminUsersDeactivateResponse;
+}
+
+/// Successful response of the Slack Web API method [`admin.users.deactivate`](https://docs.slack.dev/reference/methods/admin.users.deactivate).
+#[doc(alias = "admin.users.deactivate")]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AdminUsersDeactivateResponse {
     /// Fields returned by Slack. This method has no documented response example.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1287,6 +1446,44 @@ pub struct AdminUsersUnsupportedVersionsExportResponse {
 }
 
 impl SlackClient {
+    /// Calls the Slack Web API method [`admin.users.access.pause`](https://docs.slack.dev/reference/methods/admin.users.access.pause): Pause access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.
+    ///
+    /// Required scopes:
+    ///
+    /// - user token: `admin.users:write`
+    ///
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SlackError::Api`] when Slack answers `"ok": false`; see [`SlackClient::call`] for the other cases.
+    #[doc(alias = "admin.users.access.pause")]
+    pub async fn admin_users_access_pause(
+        &self,
+        request: &AdminUsersAccessPauseRequest,
+    ) -> Result<AdminUsersAccessPauseResponse, SlackError> {
+        self.call(request).await
+    }
+
+    /// Calls the Slack Web API method [`admin.users.access.resume`](https://docs.slack.dev/reference/methods/admin.users.access.resume): Resume access across the organization for up to 1,000 frontline members. Success means the request was queued, not that all updates have completed.
+    ///
+    /// Required scopes:
+    ///
+    /// - user token: `admin.users:write`
+    ///
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SlackError::Api`] when Slack answers `"ok": false`; see [`SlackClient::call`] for the other cases.
+    #[doc(alias = "admin.users.access.resume")]
+    pub async fn admin_users_access_resume(
+        &self,
+        request: &AdminUsersAccessResumeRequest,
+    ) -> Result<AdminUsersAccessResumeResponse, SlackError> {
+        self.call(request).await
+    }
+
     /// Calls the Slack Web API method [`admin.users.assign`](https://docs.slack.dev/reference/methods/admin.users.assign): Add an Enterprise user to a workspace.
     ///
     /// Required scopes:
@@ -1303,6 +1500,25 @@ impl SlackClient {
         &self,
         request: &AdminUsersAssignRequest,
     ) -> Result<AdminUsersAssignResponse, SlackError> {
+        self.call(request).await
+    }
+
+    /// Calls the Slack Web API method [`admin.users.deactivate`](https://docs.slack.dev/reference/methods/admin.users.deactivate): Deactivate a user from an enterprise organization and all its workspaces.
+    ///
+    /// Required scopes:
+    ///
+    /// - user token: `admin.users:write`
+    ///
+    /// Rate limit: Tier 2 (<https://docs.slack.dev/apis/web-api/rate-limits>).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SlackError::Api`] when Slack answers `"ok": false`; see [`SlackClient::call`] for the other cases.
+    #[doc(alias = "admin.users.deactivate")]
+    pub async fn admin_users_deactivate(
+        &self,
+        request: &AdminUsersDeactivateRequest,
+    ) -> Result<AdminUsersDeactivateResponse, SlackError> {
         self.call(request).await
     }
 

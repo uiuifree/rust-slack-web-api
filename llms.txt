@@ -1,6 +1,6 @@
 # slack-web-api
 
-> Typed async Rust client for every Slack Web API method (330 methods including admin.*), built on reqwest 0.13 + rustls. Crate name: `slack-web-api`, import as `slack_web_api`.
+> Typed async Rust client for every Slack Web API method (372 methods including admin.*), built on reqwest 0.13 + rustls. Crate name: `slack-web-api`, import as `slack_web_api`.
 
 ## When to use
 - Calling Slack Web API methods from async Rust (tokio): posting messages, reading conversations, managing users, files, views, admin.* APIs
@@ -31,7 +31,7 @@
 ## Finding the function for a Slack method
 - Rule: the Slack method name in snake_case, dots replaced by underscores: `conversations.history` -> `conversations_history`, `admin.users.session.reset` -> `admin_users_session_reset`, `files.getUploadURLExternal` -> `files_get_upload_url_external`
 - Request/response types: PascalCase of the method name + `Request` / `Response` (`ConversationsHistoryRequest`)
-- Full list of all 330 methods with required arguments: llms-full.txt
+- Full list of all 372 methods with required arguments: llms-full.txt
 - On docs.rs, searching the Slack method name (`chat.postMessage`) finds the function (doc aliases)
 
 ## Links
