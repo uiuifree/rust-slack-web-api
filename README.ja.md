@@ -21,7 +21,7 @@ Web API（こちらから呼ぶ側）専用。Socket Mode や Events API の受�
 
 ```toml
 [dependencies]
-slack-web-api = "0.2"
+slack-web-api = "0.3"
 ```
 
 ## 使い方
